@@ -55,58 +55,76 @@
       </div>
     </header>
 
-    <!-- Filter Controls: Grade & Subject -->
-    <section class="bg-white/95 rounded-[2rem] p-4 sm:p-5 shadow-card border-2 border-slate-100 flex flex-col gap-4">
-      <!-- Grade Filter -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-        <div class="text-sm font-black text-slate-700 shrink-0 w-24">🎒 選擇年級：</div>
-        <div id="grade-filters" class="flex flex-wrap gap-2"></div>
-      </div>
-      <hr class="border-slate-100" />
-      <!-- Subject Filter -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-        <div class="text-sm font-black text-slate-700 shrink-0 w-24">📚 選擇科目：</div>
-        <div id="subject-filters" class="flex flex-wrap gap-2"></div>
-      </div>
-    </section>
+    <!-- View Switcher Tabs (Keep Home Clean!) -->
+    <nav class="flex justify-center gap-3">
+      <button id="tab-games" onclick="switchView('games')" class="btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50 shadow-sm">
+        <span>🎮</span> 遊戲大廳
+      </button>
+      <button id="tab-dict" onclick="switchView('dict')" class="btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-teal-500 border-teal-600 text-white shadow-sm">
+        <span>📚</span> 有聲單字字典
+      </button>
+    </nav>
 
-    <!-- Games Grid -->
-    <section id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"></section>
+    <!-- ==================== VIEW 1: GAMES LOBBY ==================== -->
+    <div id="view-games" class="hidden flex-col gap-6 anim-pop">
+      <!-- Filter Controls: Grade & Subject -->
+      <section class="bg-white/95 rounded-[2rem] p-4 sm:p-5 shadow-card border-2 border-slate-100 flex flex-col gap-4">
+        <!-- Grade Filter -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="text-sm font-black text-slate-700 shrink-0 w-24">🎒 選擇年級：</div>
+          <div id="grade-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <hr class="border-slate-100" />
+        <!-- Subject Filter -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="text-sm font-black text-slate-700 shrink-0 w-24">📚 選擇科目：</div>
+          <div id="subject-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
 
-    <!-- Empty State -->
-    <div id="empty-state" class="hidden bg-white/80 rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
-      <div class="text-5xl mb-2">🔍</div>
-      <div class="text-slate-600 font-bold text-lg">這個分類目前還沒有遊戲喔，之後討論好版本再一起加上去！</div>
+      <!-- Games Grid -->
+      <section id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"></section>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white/80 rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
+        <div class="text-5xl mb-2">🔍</div>
+        <div class="text-slate-600 font-bold text-lg">這個分類目前還沒有遊戲喔，之後討論好版本再一起加上去！</div>
+      </div>
     </div>
 
-    <!-- Quick Audio Dictionary Section -->
-    <section id="dict-section" class="bg-white/95 rounded-[2rem] p-5 sm:p-6 shadow-card border-4 border-teal-100 flex flex-col gap-4 mt-2">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
-            <span>📚</span> 有聲單字快查字典
-          </h2>
-          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-            輸入中文或英文就能快查，點擊喇叭可反覆聽「正常／慢速」發音與例句！
-          </p>
+    <!-- ==================== VIEW 2: AUDIO DICTIONARY (Standalone Tab) ==================== -->
+    <div id="view-dict" class="flex flex-col gap-4 anim-pop">
+      <!-- Quick Audio Dictionary Section -->
+      <section id="dict-section" class="bg-white/95 rounded-[2rem] p-5 sm:p-6 shadow-card border-4 border-teal-100 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+              <span>📚</span> 兒童有聲英漢小字典
+            </h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
+              輸入中文或英文就能快查，點擊喇叭可反覆聽「正常／慢速」發音與例句！
+            </p>
+          </div>
+          <div class="flex items-center flex-wrap gap-2">
+            <div class="flex items-center gap-2" id="dict-grade-pills"></div>
+          </div>
         </div>
-        <div class="flex items-center gap-2" id="dict-grade-pills"></div>
-      </div>
 
-      <!-- Search Input -->
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔎</span>
-        <input id="dict-search" type="text" oninput="renderDict()" placeholder="輸入英文單字或中文意思（例如：pizza、晴朗、警察）..."
-          class="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-teal-400 focus:bg-white focus:outline-none font-bold text-slate-700 text-sm sm:text-base transition-colors" />
-        <button id="dict-clear" onclick="clearDictSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-black text-lg px-2">✕</button>
-      </div>
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔎</span>
+          <input id="dict-search" type="text" oninput="renderDict()" placeholder="輸入英文單字或中文意思（例如：pizza、晴朗、警察）..."
+            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-teal-400 focus:bg-white focus:outline-none font-bold text-slate-700 text-sm sm:text-base transition-colors" />
+          <button id="dict-clear" onclick="clearDictSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-black text-lg px-2">✕</button>
+        </div>
 
-      <!-- Results Count -->
-      <div id="dict-count" class="text-xs font-bold text-slate-400 px-1"></div>
+        <!-- Results Count -->
+        <div id="dict-count" class="text-xs font-bold text-slate-400 px-1"></div>
 
-      <!-- Dictionary Cards List -->
-      <div id="dict-results" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
-    </section>
+        <!-- Dictionary Cards List -->
+        <div id="dict-results" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pr-1"></div>
+      </section>
+    </div>
 
     <!-- Preview Notice Modal (for Canvas single-file preview) -->
     <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -252,6 +270,31 @@
     let selectedGrade = 'all';
     let selectedSubject = 'all';
 
+    function switchView(view) {
+      const vGames = document.getElementById('view-games');
+      const vDict = document.getElementById('view-dict');
+      const tGames = document.getElementById('tab-games');
+      const tDict = document.getElementById('tab-dict');
+
+      if (view === 'games') {
+        vGames.classList.remove('hidden');
+        vGames.classList.add('flex');
+        vDict.classList.add('hidden');
+        vDict.classList.remove('flex');
+
+        tGames.className = 'btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-indigo-500 border-indigo-600 text-white shadow-sm';
+        tDict.className = 'btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-white border-teal-200 text-teal-700 hover:bg-teal-50 shadow-sm';
+      } else {
+        vGames.classList.add('hidden');
+        vGames.classList.remove('flex');
+        vDict.classList.remove('hidden');
+        vDict.classList.add('flex');
+
+        tDict.className = 'btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-teal-500 border-teal-600 text-white shadow-sm';
+        tGames.className = 'btn-3d px-6 py-3 rounded-2xl font-black text-base sm:text-lg border-2 flex items-center gap-2 bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50 shadow-sm';
+      }
+    }
+
     function renderFilters() {
       const gradeEl = document.getElementById('grade-filters');
       gradeEl.innerHTML = '';
@@ -369,82 +412,103 @@
     // 4. QUICK AUDIO DICTIONARY (G4 Here We Go 3 + G6 Here We Go 7)
     // =========================================================================
     const DICT_WORDS = [
-      // G4 - Starter
-      { grade: 'g4', unit: '小四 Starter', word: 'eleven', zh: '十一 (11)', example: 'I am eleven years old.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'twelve', zh: '十二 (12)', example: "It is twelve o'clock." },
-      { grade: 'g4', unit: '小四 Starter', word: 'thirteen', zh: '十三 (13)', example: 'There are thirteen books.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'fourteen', zh: '十四 (14)', example: 'I have fourteen pens.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'fifteen', zh: '十五 (15)', example: 'She is fifteen years old.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'sixteen', zh: '十六 (16)', example: 'There are sixteen stars.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'seventeen', zh: '十七 (17)', example: 'I see seventeen birds.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'eighteen', zh: '十八 (18)', example: 'There are eighteen students.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'nineteen', zh: '十九 (19)', example: 'He has nineteen marbles.' },
-      { grade: 'g4', unit: '小四 Starter', word: 'twenty', zh: '二十 (20)', example: 'There are twenty apples.' },
-      // G4 - U1
-      { grade: 'g4', unit: '小四 U1', word: 'sunny', zh: '晴朗的', example: "How's the weather? It's sunny and warm." },
-      { grade: 'g4', unit: '小四 U1', word: 'rainy', zh: '下雨的', example: "It's rainy. Take an umbrella." },
-      { grade: 'g4', unit: '小四 U1', word: 'cloudy', zh: '多雲的；陰天的', example: "It's cloudy today." },
-      { grade: 'g4', unit: '小四 U1', word: 'windy', zh: '有風的；颳風的', example: "It's windy. Let's fly a kite." },
-      { grade: 'g4', unit: '小四 U1', word: 'hot', zh: '炎熱的', example: "It's very hot in summer." },
-      { grade: 'g4', unit: '小四 U1', word: 'cold', zh: '寒冷的', example: "It's cold. Put on your coat." },
-      { grade: 'g4', unit: '小四 U1', word: 'warm', zh: '溫暖的', example: "It's sunny and warm." },
-      { grade: 'g4', unit: '小四 U1', word: 'cool', zh: '涼爽的', example: "It's cool in autumn." },
-      // G4 - U2
-      { grade: 'g4', unit: '小四 U2', word: 'happy', zh: '快樂的', example: 'She is happy.' },
-      { grade: 'g4', unit: '小四 U2', word: 'sad', zh: '難過的', example: 'He is sad.' },
-      { grade: 'g4', unit: '小四 U2', word: 'angry', zh: '生氣的', example: "Don't be angry." },
-      { grade: 'g4', unit: '小四 U2', word: 'tired', zh: '疲累的', example: 'I am tired. I want to sleep.' },
-      { grade: 'g4', unit: '小四 U2', word: 'hungry', zh: '飢餓的', example: 'He is hungry.' },
-      { grade: 'g4', unit: '小四 U2', word: 'thirsty', zh: '口渴的', example: 'Are you thirsty? Yes, I am.' },
-      { grade: 'g4', unit: '小四 U2', word: 'full', zh: '飽的', example: 'I am full now. Thank you.' },
-      // G4 - U3
-      { grade: 'g4', unit: '小四 U3', word: 'apples', zh: '蘋果 (複數)', example: 'What are these? They are apples.' },
-      { grade: 'g4', unit: '小四 U3', word: 'bananas', zh: '香蕉 (複數)', example: 'They are yellow bananas.' },
-      { grade: 'g4', unit: '小四 U3', word: 'oranges', zh: '柳橙 (複數)', example: 'I like sweet oranges.' },
-      { grade: 'g4', unit: '小四 U3', word: 'watermelons', zh: '西瓜 (複數)', example: 'What are those? They are watermelons.' },
-      { grade: 'g4', unit: '小四 U3', word: 'hamburgers', zh: '漢堡 (複數)', example: 'We want two hamburgers.' },
-      { grade: 'g4', unit: '小四 U3', word: 'sandwiches', zh: '三明治 (複數)', example: 'What are those? They are sandwiches.' },
-      { grade: 'g4', unit: '小四 U3', word: 'hot dogs', zh: '熱狗 (複數)', example: 'They are yummy hot dogs.' },
-      { grade: 'g4', unit: '小四 U3', word: 'these', zh: '這些 (近處)', example: 'What are these? They are apples.' },
-      { grade: 'g4', unit: '小四 U3', word: 'those', zh: '那些 (遠處)', example: 'What are those? They are sandwiches.' },
-      // G4 - U4
-      { grade: 'g4', unit: '小四 U4', word: 'pizza', zh: '披薩', example: 'Do you want some pizza? Yes, please.' },
-      { grade: 'g4', unit: '小四 U4', word: 'rice', zh: '米飯', example: 'I want some rice.' },
-      { grade: 'g4', unit: '小四 U4', word: 'cake', zh: '蛋糕', example: 'Do you want some cake?' },
-      { grade: 'g4', unit: '小四 U4', word: 'ice cream', zh: '冰淇淋', example: 'I like chocolate ice cream.' },
-      { grade: 'g4', unit: '小四 U4', word: 'juice', zh: '果汁', example: 'I want some juice.' },
-      { grade: 'g4', unit: '小四 U4', word: 'milk', zh: '牛奶', example: 'Do you want some milk?' },
-      { grade: 'g4', unit: '小四 U4', word: 'water', zh: '水', example: 'I am thirsty. I want some water.' },
-      { grade: 'g4', unit: '小四 U4', word: 'tea', zh: '茶', example: 'Would you like some tea?' },
+      // G4 - Starter (數詞)
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'eleven', zh: '十一 (11)', form: '', note: '', example: 'I am eleven years old.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'twelve', zh: '十二 (12)', form: '', note: '注意拼法是 tw-e-l-v-e，不是 twelf。', example: "It is twelve o'clock." },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'thirteen', zh: '十三 (13)', form: '', note: '', example: 'There are thirteen books.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'fourteen', zh: '十四 (14)', form: '', note: '', example: 'I have fourteen pens.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'fifteen', zh: '十五 (15)', form: '', note: 'five 變成 fif + teen。', example: 'She is fifteen years old.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'sixteen', zh: '十六 (16)', form: '', note: '', example: 'There are sixteen stars.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'seventeen', zh: '十七 (17)', form: '', note: '', example: 'I see seventeen birds.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'eighteen', zh: '十八 (18)', form: '', note: 'eight 已經有 t，只要加 een。', example: 'There are eighteen students.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'nineteen', zh: '十九 (19)', form: '', note: '', example: 'He has nineteen marbles.' },
+      { grade: 'g4', unit: '小四 Starter', pos: '數詞', word: 'twenty', zh: '二十 (20)', form: '', note: '', example: 'There are twenty apples.' },
+      // G4 - U1 (天氣形容詞)
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'sunny', zh: '晴朗的', form: '', note: '名詞 sun（太陽）重複 n 再加 y。', example: "How's the weather? It's sunny and warm." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'rainy', zh: '下雨的', form: '', note: '名詞 rain（雨）加 y。', example: "It's rainy. Take an umbrella." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'cloudy', zh: '多雲的；陰天的', form: '', note: '名詞 cloud（雲）加 y。', example: "It's cloudy today." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'windy', zh: '有風的；颳風的', form: '', note: '名詞 wind（風）加 y。', example: "It's windy. Let's fly a kite." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'hot', zh: '炎熱的', form: '', note: '相反詞是 cold（寒冷的）。', example: "It's very hot in summer." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'cold', zh: '寒冷的', form: '', note: '相反詞是 hot（炎熱的）。', example: "It's cold. Put on your coat." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'warm', zh: '溫暖的', form: '', note: '比 hot 涼一點，比 cool 暖一點。', example: "It's sunny and warm." },
+      { grade: 'g4', unit: '小四 U1', pos: '形容詞', word: 'cool', zh: '涼爽的', form: '', note: '也能用來誇獎別人「很酷」。', example: "It's cool in autumn." },
+      // G4 - U2 (情緒形容詞)
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'happy', zh: '快樂的', form: '', note: '相反詞是 sad（難過的）。', example: 'She is happy.' },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'sad', zh: '難過的', form: '', note: '相反詞是 happy（快樂的）。', example: 'He is sad.' },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'angry', zh: '生氣的', form: '', note: '', example: "Don't be angry." },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'tired', zh: '疲累的', form: '', note: '', example: 'I am tired. I want to sleep.' },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'hungry', zh: '飢餓的', form: '', note: '相反詞是 full（飽的）。', example: 'He is hungry.' },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'thirsty', zh: '口渴的', form: '', note: '口渴了可以說 I want some water.', example: 'Are you thirsty? Yes, I am.' },
+      { grade: 'g4', unit: '小四 U2', pos: '形容詞', word: 'full', zh: '飽的', form: '', note: '也可以表示「裝滿的」。', example: 'I am full now. Thank you.' },
+      // G4 - U3 (食物水果 - 單複數詳解)
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'apples', zh: '蘋果 (複數)', form: '單數：apple → 複數：apples', note: '可數名詞，超過一顆字尾加 s。', example: 'What are these? They are apples.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'bananas', zh: '香蕉 (複數)', form: '單數：banana → 複數：bananas', note: '可數名詞，字尾直接加 s。', example: 'They are yellow bananas.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'oranges', zh: '柳橙 (複數)', form: '單數：orange → 複數：oranges', note: '單數前面要用 an orange。', example: 'I like sweet oranges.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'watermelons', zh: '西瓜 (複數)', form: '單數：watermelon → 複數：watermelons', note: '可數名詞，字尾直接加 s。', example: 'What are those? They are watermelons.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'hamburgers', zh: '漢堡 (複數)', form: '單數：hamburger → 複數：hamburgers', note: '可數名詞，字尾直接加 s。', example: 'We want two hamburgers.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'sandwiches', zh: '三明治 (複數)', form: '單數：sandwich → 複數：sandwiches', note: '字尾是 ch，變複數要加 es！', example: 'What are those? They are sandwiches.' },
+      { grade: 'g4', unit: '小四 U3', pos: '名詞', word: 'hot dogs', zh: '熱狗 (複數)', form: '單數：hot dog → 複數：hot dogs', note: '中間有空格，s 加在 dog 後面。', example: 'They are yummy hot dogs.' },
+      { grade: 'g4', unit: '小四 U3', pos: '代名詞', word: 'these', zh: '這些 (近處)', form: '單數：this → 複數：these', note: '用來指「離自己很近」的東西（複數）。', example: 'What are these? They are apples.' },
+      { grade: 'g4', unit: '小四 U3', pos: '代名詞', word: 'those', zh: '那些 (遠處)', form: '單數：that → 複數：those', note: '用來指「離自己較遠」的東西（複數）。', example: 'What are those? They are sandwiches.' },
+      // G4 - U4 (餐點飲料 - 多為不可數)
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'pizza', zh: '披薩', form: '不可數名詞（不用加 s）', note: '搭配 some 使用：some pizza。', example: 'Do you want some pizza? Yes, please.' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'rice', zh: '米飯', form: '不可數名詞（不用加 s）', note: '一粒一粒的米太多了，英文當作不可數。', example: 'I want some rice.' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'cake', zh: '蛋糕', form: '不可數名詞（切塊吃時不加 s）', note: '搭配 some 使用：some cake。', example: 'Do you want some cake?' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'ice cream', zh: '冰淇淋', form: '不可數名詞（不用加 s）', note: '中間有空格。', example: 'I like chocolate ice cream.' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'juice', zh: '果汁', form: '不可數名詞（液體不加 s）', note: '搭配 some 使用：some juice。', example: 'I want some juice.' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'milk', zh: '牛奶', form: '不可數名詞（液體不加 s）', note: '搭配 some 使用：some milk。', example: 'Do you want some milk?' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'water', zh: '水', form: '不可數名詞（液體不加 s）', note: '搭配 some 使用：some water。', example: 'I am thirsty. I want some water.' },
+      { grade: 'g4', unit: '小四 U4', pos: '名詞', word: 'tea', zh: '茶', form: '不可數名詞（液體不加 s）', note: '搭配 some 使用：some tea。', example: 'Would you like some tea?' },
       // G4 - Festival
-      { grade: 'g4', unit: '小四 中秋節', word: 'moon cake', zh: '月餅', example: 'We eat moon cakes on Moon Festival.' },
-      { grade: 'g4', unit: '小四 中秋節', word: 'pomelo', zh: '柚子', example: 'We eat moon cakes and pomelos.' },
-      { grade: 'g4', unit: '小四 中秋節', word: 'barbecue', zh: '烤肉', example: "Let's have a barbecue tonight!" },
-      { grade: 'g4', unit: '小四 中秋節', word: 'Jade Rabbit', zh: '玉兔', example: 'The Jade Rabbit is on the moon.' },
+      { grade: 'g4', unit: '小四 中秋節', pos: '名詞', word: 'moon cake', zh: '月餅', form: '單數：moon cake → 複數：moon cakes', note: '可數名詞，複數在 cake 後面加 s。', example: 'We eat moon cakes on Moon Festival.' },
+      { grade: 'g4', unit: '小四 中秋節', pos: '名詞', word: 'pomelo', zh: '柚子', form: '單數：pomelo → 複數：pomelos', note: '中秋節必吃的柚子，複數加 s。', example: 'We eat moon cakes and pomelos.' },
+      { grade: 'g4', unit: '小四 中秋節', pos: '名詞/動詞', word: 'barbecue', zh: '烤肉', form: '', note: '口語常簡稱為 BBQ。', example: "Let's have a barbecue tonight!" },
+      { grade: 'g4', unit: '小四 中秋節', pos: '專有名詞', word: 'Jade Rabbit', zh: '玉兔', form: '', note: '專有名詞，J 和 R 要大寫喔！', example: 'The Jade Rabbit is on the moon.' },
       // G6 - U1
-      { grade: 'g6', unit: '小六 U1', word: 'subway', zh: '捷運 / 地鐵', example: 'I go to school by subway.' },
-      { grade: 'g6', unit: '小六 U1', word: 'scooter', zh: '機車', example: 'My dad goes to work by scooter.' },
-      { grade: 'g6', unit: '小六 U1', word: 'library', zh: '圖書館', example: 'We are going to the library.' },
-      { grade: 'g6', unit: '小六 U1', word: 'hospital', zh: '醫院', example: 'Turn left and you can see the hospital.' },
-      { grade: 'g6', unit: '小六 U1', word: 'supermarket', zh: '超級市場', example: 'Mom buys fruit at the supermarket.' },
+      { grade: 'g6', unit: '小六 U1', pos: '名詞', word: 'subway', zh: '捷運 / 地鐵', form: '單數：subway → 複數：subways', note: '「搭捷運」說 by subway，不用加 a/the。', example: 'I go to school by subway.' },
+      { grade: 'g6', unit: '小六 U1', pos: '名詞', word: 'scooter', zh: '機車', form: '單數：scooter → 複數：scooters', note: '「騎機車」說 by scooter。', example: 'My dad goes to work by scooter.' },
+      { grade: 'g6', unit: '小六 U1', pos: '名詞', word: 'library', zh: '圖書館', form: '單數：library → 複數：libraries', note: '字尾是 y，變複數要去 y 加 ies。', example: 'We are going to the library.' },
+      { grade: 'g6', unit: '小六 U1', pos: '名詞', word: 'hospital', zh: '醫院', form: '單數：hospital → 複數：hospitals', note: '', example: 'Turn left and you can see the hospital.' },
+      { grade: 'g6', unit: '小六 U1', pos: '名詞', word: 'supermarket', zh: '超級市場', form: '單數：supermarket → 複數：supermarkets', note: 'super（超級）+ market（市場）。', example: 'Mom buys fruit at the supermarket.' },
       // G6 - U2
-      { grade: 'g6', unit: '小六 U2', word: 'usually', zh: '通常', example: 'I usually get up at seven.' },
-      { grade: 'g6', unit: '小六 U2', word: 'always', zh: '總是', example: 'She always walks her dog after dinner.' },
-      { grade: 'g6', unit: '小六 U2', word: 'homework', zh: '回家作業', example: 'He does his homework every evening.' },
-      { grade: 'g6', unit: '小六 U2', word: 'exercise', zh: '運動', example: 'Do you exercise every day?' },
-      { grade: 'g6', unit: '小六 U2', word: 'breakfast', zh: '早餐', example: 'I eat breakfast at home.' },
+      { grade: 'g6', unit: '小六 U2', pos: '頻率副詞', word: 'usually', zh: '通常', form: '', note: '頻率大約 80%，常放在動詞前面。', example: 'I usually get up at seven.' },
+      { grade: 'g6', unit: '小六 U2', pos: '頻率副詞', word: 'always', zh: '總是', form: '', note: '頻率 100%，每天都會做的事。', example: 'She always walks her dog after dinner.' },
+      { grade: 'g6', unit: '小六 U2', pos: '名詞', word: 'homework', zh: '回家作業', form: '不可數名詞（不用加 s）', note: '「寫作業」動詞用 do：do homework。', example: 'He does his homework every evening.' },
+      { grade: 'g6', unit: '小六 U2', pos: '動詞/名詞', word: 'exercise', zh: '運動', form: '第三人稱單數：exercises', note: '', example: 'Do you exercise every day?' },
+      { grade: 'g6', unit: '小六 U2', pos: '名詞', word: 'breakfast', zh: '早餐', form: '通常不加 a/the', note: '「吃早餐」說 eat breakfast 或 have breakfast。', example: 'I eat breakfast at home.' },
       // G6 - U3
-      { grade: 'g6', unit: '小六 U3', word: 'doctor', zh: '醫生', example: 'He wants to be a doctor.' },
-      { grade: 'g6', unit: '小六 U3', word: 'teacher', zh: '老師', example: 'My aunt is an English teacher.' },
-      { grade: 'g6', unit: '小六 U3', word: 'police', zh: '警察', example: 'The police officer helps people.' },
-      { grade: 'g6', unit: '小六 U3', word: 'scientist', zh: '科學家', example: 'She wants to be a scientist.' },
-      { grade: 'g6', unit: '小六 U3', word: 'baker', zh: '烘焙師', example: 'The baker makes yummy bread.' },
+      { grade: 'g6', unit: '小六 U3', pos: '名詞', word: 'doctor', zh: '醫生', form: '單數：doctor → 複數：doctors', note: '前面用 a doctor。', example: 'He wants to be a doctor.' },
+      { grade: 'g6', unit: '小六 U3', pos: '名詞', word: 'teacher', zh: '老師', form: '單數：teacher → 複數：teachers', note: '動詞 teach（教）加 er 變「老師」。', example: 'My aunt is an English teacher.' },
+      { grade: 'g6', unit: '小六 U3', pos: '名詞', word: 'police', zh: '警察', form: '單數警察說 a police officer', note: 'police 本身是集合名詞（警察們）。', example: 'The police officer helps people.' },
+      { grade: 'g6', unit: '小六 U3', pos: '名詞', word: 'scientist', zh: '科學家', form: '單數：scientist → 複數：scientists', note: 'science（科學）變成 scientist（科學家）。', example: 'She wants to be a scientist.' },
+      { grade: 'g6', unit: '小六 U3', pos: '名詞', word: 'baker', zh: '烘焙師', form: '單數：baker → 複數：bakers', note: '動詞 bake（烘烤）加 r 變「烘焙師」。', example: 'The baker makes yummy bread.' },
       // G6 - U4
-      { grade: 'g6', unit: '小六 U4', word: 'yesterday', zh: '昨天', example: 'I visited my grandma yesterday.' },
-      { grade: 'g6', unit: '小六 U4', word: 'weekend', zh: '週末', example: 'What did you do last weekend?' },
-      { grade: 'g6', unit: '小六 U4', word: 'museum', zh: '博物館', example: 'We went to the museum last Sunday.' },
-      { grade: 'g6', unit: '小六 U4', word: 'beach', zh: '海灘', example: 'They played at the beach.' },
-      { grade: 'g6', unit: '小六 U4', word: 'studied', zh: '研讀 (過去式)', example: 'She studied English last night.' }
+      { grade: 'g6', unit: '小六 U4', pos: '時間副詞', word: 'yesterday', zh: '昨天', form: '', note: '看到 yesterday，動詞記得用「過去式」。', example: 'I visited my grandma yesterday.' },
+      { grade: 'g6', unit: '小六 U4', pos: '名詞', word: 'weekend', zh: '週末', form: '單數：weekend → 複數：weekends', note: '「上週末」說 last weekend。', example: 'What did you do last weekend?' },
+      { grade: 'g6', unit: '小六 U4', pos: '名詞', word: 'museum', zh: '博物館', form: '單數：museum → 複數：museums', note: '', example: 'We went to the museum last Sunday.' },
+      { grade: 'g6', unit: '小六 U4', pos: '名詞', word: 'beach', zh: '海灘', form: '單數：beach → 複數：beaches', note: '字尾是 ch，變複數要加 es！', example: 'They played at the beach.' },
+      { grade: 'g6', unit: '小六 U4', pos: '動詞', word: 'studied', zh: '研讀 (過去式)', form: '原形：study → 過去式：studied', note: '子音 + y 結尾，過去式去 y 加 ied！', example: 'She studied English last night.' },
+      // 課外補充單字
+      { grade: 'all', unit: '課外補充', pos: '名詞', word: 'alien', zh: '外星人', form: '單數：alien → 複數：aliens', note: '因為是母音 a 開頭，一個外星人要說 an alien。', example: 'I saw a funny alien in the movie.' },
+      // 國小常用 300 單字補充（顏色 / 動物 / 身體 / 學科 / 時間 / 生活動作）
+      { grade: 'all', unit: '300字補充', pos: '形容詞/名詞', word: 'purple', zh: '紫色 / 紫色的', form: '', note: '顏色名詞通常當作不可數。', example: 'She has a purple bag.' },
+      { grade: 'all', unit: '300字補充', pos: '形容詞/名詞', word: 'brown', zh: '棕色 / 棕色的', form: '', note: '', example: 'The dog is brown.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'elephant', zh: '大象', form: '單數：elephant → 複數：elephants', note: '母音開頭，一隻大象說 an elephant。', example: 'The elephant has a long nose.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'monkey', zh: '猴子', form: '單數：monkey → 複數：monkeys', note: '母音 + y 結尾，直接加 s。', example: 'Monkeys like bananas.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'rabbit', zh: '兔子', form: '單數：rabbit → 複數：rabbits', note: '', example: 'The white rabbit can jump high.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'bird', zh: '鳥', form: '單數：bird → 複數：birds', note: '', example: 'I see two birds in the tree.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'pencil', zh: '鉛筆', form: '單數：pencil → 複數：pencils', note: '', example: 'Please pass me a pencil.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'eraser', zh: '橡皮擦', form: '單數：eraser → 複數：erasers', note: '母音開頭，一個橡皮擦說 an eraser。', example: 'I need an eraser.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'Monday', zh: '星期一', form: '單數：Monday → 複數：Mondays', note: '星期名稱第一個字母都要大寫。', example: 'We have English class on Monday.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'Friday', zh: '星期五', form: '單數：Friday → 複數：Fridays', note: '星期名稱第一個字母都要大寫。', example: 'Friday is my favorite day.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'January', zh: '一月', form: '單數：January → 複數：Januarys', note: '月份名稱第一個字母都要大寫。', example: 'My birthday is in January.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'December', zh: '十二月', form: '單數：December → 複數：Decembers', note: '月份名稱第一個字母都要大寫。', example: 'It is cold in December.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'math', zh: '數學', form: '不可數名詞', note: '學科名稱通常不加冠詞。', example: 'I like math very much.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'music', zh: '音樂', form: '不可數名詞', note: '', example: 'We sing songs in music class.' },
+      { grade: 'all', unit: '300字補充', pos: '名詞', word: 'shoes', zh: '鞋子 (複數)', form: '單數：shoe → 複數：shoes', note: '平常成雙成對，常以複數出現。', example: 'Put on your shoes, please.' },
+      { grade: 'all', unit: '300字補充', pos: '動詞', word: 'listen', zh: '聽', form: '第三人稱單數：listens', note: '常搭配 to：listen to music。', example: 'Listen to the teacher.' },
+      { grade: 'all', unit: '300字補充', pos: '動詞', word: 'read', zh: '閱讀', form: '過去式：read（拼法相同）', note: '', example: 'I read a storybook every night.' },
+      { grade: 'all', unit: '300字補充', pos: '動詞', word: 'write', zh: '寫', form: '過去式：wrote', note: '', example: 'Please write your name here.' }
     ];
 
     let dictGrade = 'all';
@@ -504,7 +568,9 @@
         const matchQuery = !q ||
           item.word.toLowerCase().includes(q) ||
           item.zh.toLowerCase().includes(q) ||
-          item.unit.toLowerCase().includes(q);
+          item.unit.toLowerCase().includes(q) ||
+          (item.form && item.form.toLowerCase().includes(q)) ||
+          (item.note && item.note.toLowerCase().includes(q));
         return matchGrade && matchQuery;
       });
 
@@ -512,9 +578,27 @@
       resultsEl.innerHTML = '';
 
       if (list.length === 0) {
+        const isEnglishQuery = /^[a-zA-Z\s'-]+$/.test(q);
+        const safeQ = q.replace(/'/g, "\\'");
+        const gTransUrl = `https://translate.google.com/?sl=auto&tl=${isEnglishQuery ? 'zh-TW' : 'en'}&text=${encodeURIComponent(q)}&op=translate`;
         resultsEl.innerHTML = `
-          <div class="col-span-full text-center py-8 text-slate-400 font-bold">
-            找不到符合「${q}」的單字，試試看其他關鍵字吧！
+          <div class="col-span-full bg-amber-50/70 border-2 border-dashed border-amber-200 rounded-2xl p-6 text-center flex flex-col items-center gap-3">
+            <div class="text-slate-600 font-bold text-sm sm:text-base">
+              課本單字庫裡沒有「<span class="text-slate-900 font-black">${q}</span>」，可直接聽發音或一鍵跳到 Google 翻譯！
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-2.5">
+              ${isEnglishQuery ? `
+                <button onclick="speakDict('${safeQ}', 0.88)" class="btn-3d bg-teal-500 hover:bg-teal-600 text-white text-sm font-black px-4 py-2.5 rounded-xl shadow-sm">
+                  🔊 唸出（正常）
+                </button>
+                <button onclick="speakDict('${safeQ}', 0.6)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-sm font-black px-4 py-2.5 rounded-xl">
+                  🐢 慢速唸
+                </button>
+              ` : ''}
+              <a href="${gTransUrl}" target="_blank" rel="noopener noreferrer" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white text-sm font-black px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-1.5">
+                <span>🌐</span> 用 Google 翻譯查並聽發音
+              </a>
+            </div>
           </div>
         `;
         return;
@@ -528,15 +612,16 @@
           : 'bg-indigo-50 text-indigo-700 border-indigo-200';
 
         const card = document.createElement('div');
-        card.className = 'bg-slate-50 border-2 border-slate-100 rounded-2xl p-3.5 flex flex-col gap-2 hover:border-teal-200 transition-colors';
+        card.className = 'bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 flex flex-col gap-2.5 hover:border-teal-200 transition-colors';
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-lg sm:text-xl font-black text-slate-800">${item.word}</span>
+                <span class="text-xl sm:text-2xl font-black text-slate-800">${item.word}</span>
+                ${item.pos ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">${item.pos}</span>` : ''}
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${item.unit}</span>
               </div>
-              <div class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">${item.zh}</div>
+              <div class="text-sm font-bold text-slate-600 mt-0.5">${item.zh}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="speakDict('${safeWord}', 0.88)" class="btn-3d bg-teal-500 hover:bg-teal-600 text-white text-xs font-black px-2.5 py-1.5 rounded-xl shadow-sm" title="正常速度發音">
@@ -547,9 +632,17 @@
               </button>
             </div>
           </div>
+
+          ${(item.form || item.note) ? `
+            <div class="bg-amber-50/70 rounded-xl px-3 py-2 border border-amber-100 flex flex-col gap-1 text-xs">
+              ${item.form ? `<div class="font-black text-amber-900">📌 變化：${item.form}</div>` : ''}
+              ${item.note ? `<div class="font-bold text-amber-800/90">💡 補充：${item.note}</div>` : ''}
+            </div>
+          ` : ''}
+
           <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/80 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-600 leading-snug">${item.example}</span>
-            <button onclick="speakDict('${safeEx}', 0.85)" class="btn-3d bg-slate-100 hover:bg-teal-100 text-teal-700 border border-slate-200 text-xs font-black px-2 py-1 rounded-lg shrink-0" title="朗讀例句">
+            <span class="text-xs sm:text-sm font-bold text-slate-600 leading-snug">${item.example}</span>
+            <button onclick="speakDict('${safeEx}', 0.85)" class="btn-3d bg-slate-100 hover:bg-teal-100 text-teal-700 border border-slate-200 text-xs font-black px-2.5 py-1 rounded-lg shrink-0" title="朗讀例句">
               🔊 例句
             </button>
           </div>
