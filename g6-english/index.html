@@ -162,8 +162,13 @@
               <span id="reveal-word" class="text-2xl font-black text-teal-800"></span>
               <span id="reveal-zh" class="text-base font-bold text-slate-600"></span>
             </div>
-            <div class="text-sm sm:text-base font-bold text-slate-700 mt-1" id="reveal-sentence"></div>
-            <div class="text-xs text-slate-500 font-bold mt-0.5" id="reveal-sentence-zh"></div>
+            <div class="flex items-center justify-center sm:justify-start gap-2 text-sm sm:text-base font-bold text-slate-700 mt-1.5">
+              <button onclick="speakText(currentQuestion.example)" class="btn-3d bg-white hover:bg-teal-100 border border-teal-300 text-teal-700 rounded-full px-2.5 py-1 flex items-center gap-1 text-xs font-black shrink-0 shadow-sm" title="重覆播放例句">
+                <span>🔊</span><span>重聽</span>
+              </button>
+              <span id="reveal-sentence"></span>
+            </div>
+            <div class="text-xs text-slate-500 font-bold mt-1" id="reveal-sentence-zh"></div>
           </div>
           <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-teal-500 text-white font-black text-lg px-7 py-3.5 rounded-2xl shadow-teal-3d shrink-0 w-full sm:w-auto">
             下一題 ➡️
@@ -220,7 +225,7 @@
       // Unit 3: Jobs
       { unit: 'u3', word: 'doctor', zh: '醫生', example: 'He wants to be a doctor.', exampleZh: '他想要成為一名醫生。' },
       { unit: 'u3', word: 'teacher', zh: '老師', example: 'My aunt is an English teacher.', exampleZh: '我的阿姨是一位英文老師。' },
-      { unit: 'u3', word: 'police', zh: '警察 (police officer)', example: 'The police officer helps people.', exampleZh: '警察幫助人們。' },
+      { unit: 'u3', word: 'police', zh: '警察', example: 'The police officer helps people.', exampleZh: '警察幫助人們。' },
       { unit: 'u3', word: 'scientist', zh: '科學家', example: 'She wants to be a scientist.', exampleZh: '她想成為一名科學家。' },
       { unit: 'u3', word: 'baker', zh: '烘焙師', example: 'The baker makes yummy bread.', exampleZh: '烘焙師做出好吃的麵包。' },
 

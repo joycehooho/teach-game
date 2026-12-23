@@ -79,6 +79,35 @@
       <div class="text-slate-600 font-bold text-lg">這個分類目前還沒有遊戲喔，之後討論好版本再一起加上去！</div>
     </div>
 
+    <!-- Quick Audio Dictionary Section -->
+    <section id="dict-section" class="bg-white/95 rounded-[2rem] p-5 sm:p-6 shadow-card border-4 border-teal-100 flex flex-col gap-4 mt-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+            <span>📚</span> 有聲單字快查字典
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
+            輸入中文或英文就能快查，點擊喇叭可反覆聽「正常／慢速」發音與例句！
+          </p>
+        </div>
+        <div class="flex items-center gap-2" id="dict-grade-pills"></div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔎</span>
+        <input id="dict-search" type="text" oninput="renderDict()" placeholder="輸入英文單字或中文意思（例如：pizza、晴朗、警察）..."
+          class="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-teal-400 focus:bg-white focus:outline-none font-bold text-slate-700 text-sm sm:text-base transition-colors" />
+        <button id="dict-clear" onclick="clearDictSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-black text-lg px-2">✕</button>
+      </div>
+
+      <!-- Results Count -->
+      <div id="dict-count" class="text-xs font-bold text-slate-400 px-1"></div>
+
+      <!-- Dictionary Cards List -->
+      <div id="dict-results" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
+    </section>
+
     <!-- Preview Notice Modal (for Canvas single-file preview) -->
     <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-[2rem] p-6 sm:p-8 max-w-md w-full shadow-2xl border-4 border-indigo-200 text-center flex flex-col items-center gap-4 anim-pop">
@@ -135,7 +164,7 @@
         emoji: '🌤️',
         theme: 'from-sky-50 to-amber-50 border-sky-200',
         badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
-        url: 'g4-english/index.html',
+        url: './g4-english/index.html',
         status: 'ready'
       },
       {
@@ -150,7 +179,7 @@
         emoji: '🚀',
         theme: 'from-indigo-50 to-teal-50 border-indigo-200',
         badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        url: 'g6-english/index.html',
+        url: './g6-english/index.html',
         status: 'ready'
       },
 
@@ -336,8 +365,203 @@
       document.getElementById('preview-modal').classList.add('hidden');
     }
 
+    // =========================================================================
+    // 4. QUICK AUDIO DICTIONARY (G4 Here We Go 3 + G6 Here We Go 7)
+    // =========================================================================
+    const DICT_WORDS = [
+      // G4 - Starter
+      { grade: 'g4', unit: '小四 Starter', word: 'eleven', zh: '十一 (11)', example: 'I am eleven years old.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'twelve', zh: '十二 (12)', example: "It is twelve o'clock." },
+      { grade: 'g4', unit: '小四 Starter', word: 'thirteen', zh: '十三 (13)', example: 'There are thirteen books.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'fourteen', zh: '十四 (14)', example: 'I have fourteen pens.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'fifteen', zh: '十五 (15)', example: 'She is fifteen years old.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'sixteen', zh: '十六 (16)', example: 'There are sixteen stars.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'seventeen', zh: '十七 (17)', example: 'I see seventeen birds.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'eighteen', zh: '十八 (18)', example: 'There are eighteen students.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'nineteen', zh: '十九 (19)', example: 'He has nineteen marbles.' },
+      { grade: 'g4', unit: '小四 Starter', word: 'twenty', zh: '二十 (20)', example: 'There are twenty apples.' },
+      // G4 - U1
+      { grade: 'g4', unit: '小四 U1', word: 'sunny', zh: '晴朗的', example: "How's the weather? It's sunny and warm." },
+      { grade: 'g4', unit: '小四 U1', word: 'rainy', zh: '下雨的', example: "It's rainy. Take an umbrella." },
+      { grade: 'g4', unit: '小四 U1', word: 'cloudy', zh: '多雲的；陰天的', example: "It's cloudy today." },
+      { grade: 'g4', unit: '小四 U1', word: 'windy', zh: '有風的；颳風的', example: "It's windy. Let's fly a kite." },
+      { grade: 'g4', unit: '小四 U1', word: 'hot', zh: '炎熱的', example: "It's very hot in summer." },
+      { grade: 'g4', unit: '小四 U1', word: 'cold', zh: '寒冷的', example: "It's cold. Put on your coat." },
+      { grade: 'g4', unit: '小四 U1', word: 'warm', zh: '溫暖的', example: "It's sunny and warm." },
+      { grade: 'g4', unit: '小四 U1', word: 'cool', zh: '涼爽的', example: "It's cool in autumn." },
+      // G4 - U2
+      { grade: 'g4', unit: '小四 U2', word: 'happy', zh: '快樂的', example: 'She is happy.' },
+      { grade: 'g4', unit: '小四 U2', word: 'sad', zh: '難過的', example: 'He is sad.' },
+      { grade: 'g4', unit: '小四 U2', word: 'angry', zh: '生氣的', example: "Don't be angry." },
+      { grade: 'g4', unit: '小四 U2', word: 'tired', zh: '疲累的', example: 'I am tired. I want to sleep.' },
+      { grade: 'g4', unit: '小四 U2', word: 'hungry', zh: '飢餓的', example: 'He is hungry.' },
+      { grade: 'g4', unit: '小四 U2', word: 'thirsty', zh: '口渴的', example: 'Are you thirsty? Yes, I am.' },
+      { grade: 'g4', unit: '小四 U2', word: 'full', zh: '飽的', example: 'I am full now. Thank you.' },
+      // G4 - U3
+      { grade: 'g4', unit: '小四 U3', word: 'apples', zh: '蘋果 (複數)', example: 'What are these? They are apples.' },
+      { grade: 'g4', unit: '小四 U3', word: 'bananas', zh: '香蕉 (複數)', example: 'They are yellow bananas.' },
+      { grade: 'g4', unit: '小四 U3', word: 'oranges', zh: '柳橙 (複數)', example: 'I like sweet oranges.' },
+      { grade: 'g4', unit: '小四 U3', word: 'watermelons', zh: '西瓜 (複數)', example: 'What are those? They are watermelons.' },
+      { grade: 'g4', unit: '小四 U3', word: 'hamburgers', zh: '漢堡 (複數)', example: 'We want two hamburgers.' },
+      { grade: 'g4', unit: '小四 U3', word: 'sandwiches', zh: '三明治 (複數)', example: 'What are those? They are sandwiches.' },
+      { grade: 'g4', unit: '小四 U3', word: 'hot dogs', zh: '熱狗 (複數)', example: 'They are yummy hot dogs.' },
+      { grade: 'g4', unit: '小四 U3', word: 'these', zh: '這些 (近處)', example: 'What are these? They are apples.' },
+      { grade: 'g4', unit: '小四 U3', word: 'those', zh: '那些 (遠處)', example: 'What are those? They are sandwiches.' },
+      // G4 - U4
+      { grade: 'g4', unit: '小四 U4', word: 'pizza', zh: '披薩', example: 'Do you want some pizza? Yes, please.' },
+      { grade: 'g4', unit: '小四 U4', word: 'rice', zh: '米飯', example: 'I want some rice.' },
+      { grade: 'g4', unit: '小四 U4', word: 'cake', zh: '蛋糕', example: 'Do you want some cake?' },
+      { grade: 'g4', unit: '小四 U4', word: 'ice cream', zh: '冰淇淋', example: 'I like chocolate ice cream.' },
+      { grade: 'g4', unit: '小四 U4', word: 'juice', zh: '果汁', example: 'I want some juice.' },
+      { grade: 'g4', unit: '小四 U4', word: 'milk', zh: '牛奶', example: 'Do you want some milk?' },
+      { grade: 'g4', unit: '小四 U4', word: 'water', zh: '水', example: 'I am thirsty. I want some water.' },
+      { grade: 'g4', unit: '小四 U4', word: 'tea', zh: '茶', example: 'Would you like some tea?' },
+      // G4 - Festival
+      { grade: 'g4', unit: '小四 中秋節', word: 'moon cake', zh: '月餅', example: 'We eat moon cakes on Moon Festival.' },
+      { grade: 'g4', unit: '小四 中秋節', word: 'pomelo', zh: '柚子', example: 'We eat moon cakes and pomelos.' },
+      { grade: 'g4', unit: '小四 中秋節', word: 'barbecue', zh: '烤肉', example: "Let's have a barbecue tonight!" },
+      { grade: 'g4', unit: '小四 中秋節', word: 'Jade Rabbit', zh: '玉兔', example: 'The Jade Rabbit is on the moon.' },
+      // G6 - U1
+      { grade: 'g6', unit: '小六 U1', word: 'subway', zh: '捷運 / 地鐵', example: 'I go to school by subway.' },
+      { grade: 'g6', unit: '小六 U1', word: 'scooter', zh: '機車', example: 'My dad goes to work by scooter.' },
+      { grade: 'g6', unit: '小六 U1', word: 'library', zh: '圖書館', example: 'We are going to the library.' },
+      { grade: 'g6', unit: '小六 U1', word: 'hospital', zh: '醫院', example: 'Turn left and you can see the hospital.' },
+      { grade: 'g6', unit: '小六 U1', word: 'supermarket', zh: '超級市場', example: 'Mom buys fruit at the supermarket.' },
+      // G6 - U2
+      { grade: 'g6', unit: '小六 U2', word: 'usually', zh: '通常', example: 'I usually get up at seven.' },
+      { grade: 'g6', unit: '小六 U2', word: 'always', zh: '總是', example: 'She always walks her dog after dinner.' },
+      { grade: 'g6', unit: '小六 U2', word: 'homework', zh: '回家作業', example: 'He does his homework every evening.' },
+      { grade: 'g6', unit: '小六 U2', word: 'exercise', zh: '運動', example: 'Do you exercise every day?' },
+      { grade: 'g6', unit: '小六 U2', word: 'breakfast', zh: '早餐', example: 'I eat breakfast at home.' },
+      // G6 - U3
+      { grade: 'g6', unit: '小六 U3', word: 'doctor', zh: '醫生', example: 'He wants to be a doctor.' },
+      { grade: 'g6', unit: '小六 U3', word: 'teacher', zh: '老師', example: 'My aunt is an English teacher.' },
+      { grade: 'g6', unit: '小六 U3', word: 'police', zh: '警察', example: 'The police officer helps people.' },
+      { grade: 'g6', unit: '小六 U3', word: 'scientist', zh: '科學家', example: 'She wants to be a scientist.' },
+      { grade: 'g6', unit: '小六 U3', word: 'baker', zh: '烘焙師', example: 'The baker makes yummy bread.' },
+      // G6 - U4
+      { grade: 'g6', unit: '小六 U4', word: 'yesterday', zh: '昨天', example: 'I visited my grandma yesterday.' },
+      { grade: 'g6', unit: '小六 U4', word: 'weekend', zh: '週末', example: 'What did you do last weekend?' },
+      { grade: 'g6', unit: '小六 U4', word: 'museum', zh: '博物館', example: 'We went to the museum last Sunday.' },
+      { grade: 'g6', unit: '小六 U4', word: 'beach', zh: '海灘', example: 'They played at the beach.' },
+      { grade: 'g6', unit: '小六 U4', word: 'studied', zh: '研讀 (過去式)', example: 'She studied English last night.' }
+    ];
+
+    let dictGrade = 'all';
+
+    function speakDict(text, rate = 0.88) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function renderDictPills() {
+      const container = document.getElementById('dict-grade-pills');
+      if (!container) return;
+      container.innerHTML = '';
+      const opts = [
+        { id: 'all', label: '全部' },
+        { id: 'g4', label: '小四' },
+        { id: 'g6', label: '小六' }
+      ];
+      opts.forEach(o => {
+        const active = dictGrade === o.id;
+        const btn = document.createElement('button');
+        btn.className = `btn-3d px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 ${
+          active
+            ? 'bg-teal-500 border-teal-600 text-white'
+            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        }`;
+        btn.textContent = o.label;
+        btn.onclick = () => { dictGrade = o.id; renderDictPills(); renderDict(); };
+        container.appendChild(btn);
+      });
+    }
+
+    function clearDictSearch() {
+      const input = document.getElementById('dict-search');
+      if (input) input.value = '';
+      renderDict();
+    }
+
+    function renderDict() {
+      const input = document.getElementById('dict-search');
+      const clearBtn = document.getElementById('dict-clear');
+      const resultsEl = document.getElementById('dict-results');
+      const countEl = document.getElementById('dict-count');
+      if (!resultsEl || !input) return;
+
+      const q = input.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+      const list = DICT_WORDS.filter(item => {
+        const matchGrade = dictGrade === 'all' || item.grade === dictGrade;
+        const matchQuery = !q ||
+          item.word.toLowerCase().includes(q) ||
+          item.zh.toLowerCase().includes(q) ||
+          item.unit.toLowerCase().includes(q);
+        return matchGrade && matchQuery;
+      });
+
+      countEl.textContent = `共找到 ${list.length} 個單字`;
+      resultsEl.innerHTML = '';
+
+      if (list.length === 0) {
+        resultsEl.innerHTML = `
+          <div class="col-span-full text-center py-8 text-slate-400 font-bold">
+            找不到符合「${q}」的單字，試試看其他關鍵字吧！
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(item => {
+        const safeWord = item.word.replace(/'/g, "\\'");
+        const safeEx = item.example.replace(/'/g, "\\'");
+        const badgeCls = item.grade === 'g4'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border-2 border-slate-100 rounded-2xl p-3.5 flex flex-col gap-2 hover:border-teal-200 transition-colors';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-lg sm:text-xl font-black text-slate-800">${item.word}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${item.unit}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">${item.zh}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="speakDict('${safeWord}', 0.88)" class="btn-3d bg-teal-500 hover:bg-teal-600 text-white text-xs font-black px-2.5 py-1.5 rounded-xl shadow-sm" title="正常速度發音">
+                🔊 正常
+              </button>
+              <button onclick="speakDict('${safeWord}', 0.6)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-xs font-black px-2.5 py-1.5 rounded-xl" title="慢速發音">
+                🐢 慢速
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600 leading-snug">${item.example}</span>
+            <button onclick="speakDict('${safeEx}', 0.85)" class="btn-3d bg-slate-100 hover:bg-teal-100 text-teal-700 border border-slate-200 text-xs font-black px-2 py-1 rounded-lg shrink-0" title="朗讀例句">
+              🔊 例句
+            </button>
+          </div>
+        `;
+        resultsEl.appendChild(card);
+      });
+    }
+
     renderFilters();
     renderGames();
+    renderDictPills();
+    renderDict();
   </script>
 </body>
 </html>

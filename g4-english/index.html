@@ -298,9 +298,13 @@
               <span id="reveal-zh" class="text-lg sm:text-xl font-bold text-slate-600">晴朗的</span>
             </div>
             <div class="flex items-center justify-center sm:justify-start gap-2 text-slate-600 font-bold text-sm sm:text-base mt-1">
-              <button onclick="speakText(currentQuestion.example)" class="bg-white border border-emerald-300 text-emerald-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0 hover:bg-emerald-100">🔊</button>
+              <button onclick="speakText(currentQuestion.example)" class="btn-3d bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-700 rounded-full px-3 py-1 flex items-center gap-1 text-xs font-black shrink-0 shadow-sm" title="重覆播放例句">
+                <span>🔊</span><span>重聽</span>
+              </button>
               <span id="reveal-sentence">How's the weather? It's sunny and warm.</span>
             </div>
+            <p id="reveal-sentence-zh" class="text-xs sm:text-sm text-slate-500 font-bold sm:pl-16">天氣如何？天氣晴朗又溫暖。</p>
+          </div>
             <p id="reveal-sentence-zh" class="text-xs sm:text-sm text-slate-500 font-bold sm:pl-10">天氣如何？天氣晴朗又溫暖。</p>
           </div>
           <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 font-black text-xl px-8 py-4 rounded-2xl shadow-mint-3d shrink-0 w-full sm:w-auto">
