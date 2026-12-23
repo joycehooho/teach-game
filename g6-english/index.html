@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小六英文大師 (Here We Go 7)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, #F8FAFC 0%, #EEF2FF 50%, #F0FDFA 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(4px) scale(0.98); }
+    .shadow-indigo-3d { box-shadow: 0 6px 0 #4338CA, 0 10px 18px rgba(79, 70, 229, 0.25); }
+    .shadow-teal-3d { box-shadow: 0 6px 0 #0F766E, 0 10px 18px rgba(20, 184, 166, 0.25); }
+    .shadow-rose-3d { box-shadow: 0 6px 0 #BE123C, 0 10px 18px rgba(244, 63, 94, 0.25); }
+    .shadow-amber-3d { box-shadow: 0 6px 0 #B45309, 0 10px 18px rgba(245, 158, 11, 0.25); }
+    .shadow-card { box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 0 #CBD5E1; }
+
+    @keyframes popIn { 0% { transform: scale(0.88); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shakeSoft { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+    @keyframes confettiFall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+    .anim-pop { animation: popIn 0.3s ease forwards; }
+    .anim-shake { animation: shakeSoft 0.35s ease; }
+    .confetti-piece {
+      position: fixed; top: -20px; width: 10px; height: 10px; border-radius: 2px;
+      pointer-events: none; z-index: 999; animation: confettiFall linear forwards;
+    }
+    #writing-canvas { touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start px-3 py-4 sm:px-6 sm:py-6">
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <div class="w-full max-w-4xl mx-auto flex flex-col gap-4 sm:gap-5">
+    <!-- HEADER -->
+    <header id="game-header" class="hidden w-full bg-white/95 backdrop-blur-sm rounded-3xl px-4 py-3 shadow-card flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-2xl flex items-center gap-2 border-2 border-slate-200">
+        <span>🏠</span><span class="hidden sm:inline">回首頁</span>
+      </button>
+      <div class="flex-1 flex flex-col gap-1 max-w-md">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 px-1">
+          <span id="mode-badge" class="text-indigo-600">句子重組大師</span>
+          <span id="question-counter">1 / 6</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-400 rounded-full transition-all duration-300" style="width: 16%;"></div>
+        </div>
+      </div>
+      <div class="bg-amber-50 border-2 border-amber-200 px-3.5 py-1.5 rounded-2xl flex items-center gap-1.5 font-extrabold text-amber-700 text-lg">
+        <span>⭐</span><span id="score-display">0</span>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="screen-home" class="w-full flex flex-col gap-5 anim-pop">
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-card text-center border-4 border-indigo-100 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col items-center gap-2">
+          <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-indigo-200">
+            <span>🚀</span> 小六進階版 · 翰林核心主題
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight mt-1">
+            小六英文大師挑戰
+          </h1>
+          <p class="text-slate-500 font-bold text-sm sm:text-base">
+            強化高年級長單字拼寫、句型重組與聽寫能力！
+          </p>
+        </div>
+      </div>
+
+      <!-- UNIT SELECTOR -->
+      <section class="bg-white/95 rounded-[2rem] p-4 sm:p-5 shadow-card border-2 border-slate-100 flex flex-col gap-3">
+        <div class="text-sm sm:text-base font-black text-slate-700 px-1">📚 選擇練習主題：</div>
+        <div id="unit-pills" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- 4 GAME MODES -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="startGame('listen')" class="btn-3d bg-gradient-to-b from-teal-400 to-teal-500 shadow-teal-3d rounded-[2rem] p-5 text-left text-white flex sm:flex-col items-center sm:text-center gap-3">
+          <div class="w-16 h-16 bg-white/95 rounded-2xl flex items-center justify-center text-4xl shadow-inner shrink-0">🎧</div>
+          <div>
+            <div class="text-xl font-black">聽音辨字</div>
+            <div class="text-teal-50 text-xs font-bold mt-1">純聽發音與例句，選出正確字義</div>
+          </div>
+        </button>
+
+        <button onclick="startGame('scramble')" class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 shadow-indigo-3d rounded-[2rem] p-5 text-left text-white flex sm:flex-col items-center sm:text-center gap-3">
+          <div class="w-16 h-16 bg-white/95 rounded-2xl flex items-center justify-center text-4xl shadow-inner shrink-0">🧱</div>
+          <div>
+            <div class="text-xl font-black">句子重組</div>
+            <div class="text-indigo-50 text-xs font-bold mt-1">全新！排列單字卡完成正確句型</div>
+          </div>
+        </button>
+
+        <button onclick="startGame('spell')" class="btn-3d bg-gradient-to-b from-amber-400 to-amber-500 shadow-amber-3d rounded-[2rem] p-5 text-left text-white flex sm:flex-col items-center sm:text-center gap-3">
+          <div class="w-16 h-16 bg-white/95 rounded-2xl flex items-center justify-center text-4xl shadow-inner shrink-0">🧩</div>
+          <div>
+            <div class="text-xl font-black">進階拼字</div>
+            <div class="text-amber-50 text-xs font-bold mt-1">含干擾字母挑戰，訓練精準拼寫</div>
+          </div>
+        </button>
+
+        <button onclick="startGame('write')" class="btn-3d bg-gradient-to-b from-rose-400 to-rose-500 shadow-rose-3d rounded-[2rem] p-5 text-left text-white flex sm:flex-col items-center sm:text-center gap-3">
+          <div class="w-16 h-16 bg-white/95 rounded-2xl flex items-center justify-center text-4xl shadow-inner shrink-0">✍️</div>
+          <div>
+            <div class="text-xl font-black">四線格聽寫</div>
+            <div class="text-rose-50 text-xs font-bold mt-1">默寫長單字，寫完對照紅色基線</div>
+          </div>
+        </button>
+      </section>
+
+      <!-- LOCAL STATS -->
+      <section class="bg-white/90 rounded-[2rem] p-4 shadow-card border-2 border-slate-100 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 bg-indigo-50 rounded-2xl flex items-center justify-center text-2xl">🏅</div>
+          <div>
+            <div class="text-sm font-black text-slate-700">小六學習紀錄（本機自動儲存）</div>
+            <div class="text-xs font-bold text-slate-500">
+              累計星星：<span id="stat-total-stars" class="text-amber-600 font-black">0</span> ⭐ ｜
+              完成回合：<span id="stat-total-plays" class="text-indigo-600 font-black">0</span> 次
+            </div>
+          </div>
+        </div>
+        <button onclick="resetLocalStats()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+          清除紀錄
+        </button>
+      </section>
+    </main>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="screen-game" class="hidden w-full flex flex-col gap-4">
+      <div class="bg-white rounded-[2rem] p-5 sm:p-8 shadow-card border-2 border-slate-100 flex flex-col items-center gap-5">
+        <div class="w-full flex items-center justify-between">
+          <span id="current-unit-tag" class="bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full"></span>
+          <span id="feedback-pill" class="hidden font-black text-sm px-4 py-1.5 rounded-full"></span>
+        </div>
+
+        <div id="clue-box" class="w-full flex flex-col items-center gap-3 text-center">
+          <button onclick="speakCurrentPrompt()" class="btn-3d bg-indigo-100 hover:bg-indigo-200 text-indigo-700 border-2 border-indigo-300 px-6 py-3 rounded-full flex items-center gap-2 font-black text-lg shadow-sm">
+            <span class="text-2xl">🔊</span><span>再聽一次</span>
+          </button>
+          <div id="clue-text-area" class="w-full max-w-2xl"></div>
+        </div>
+
+        <div id="answer-area" class="w-full flex flex-col items-center gap-4"></div>
+
+        <div id="reveal-card" class="hidden w-full max-w-2xl bg-teal-50 border-2 border-teal-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 anim-pop">
+          <div class="flex-1 text-center sm:text-left">
+            <div class="flex items-center justify-center sm:justify-start gap-2">
+              <span id="reveal-word" class="text-2xl font-black text-teal-800"></span>
+              <span id="reveal-zh" class="text-base font-bold text-slate-600"></span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-700 mt-1" id="reveal-sentence"></div>
+            <div class="text-xs text-slate-500 font-bold mt-0.5" id="reveal-sentence-zh"></div>
+          </div>
+          <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-teal-500 text-white font-black text-lg px-7 py-3.5 rounded-2xl shadow-teal-3d shrink-0 w-full sm:w-auto">
+            下一題 ➡️
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUMMARY SCREEN -->
+    <main id="screen-summary" class="hidden w-full anim-pop">
+      <div class="bg-white rounded-[2.5rem] p-8 shadow-card border-4 border-indigo-200 text-center flex flex-col items-center gap-5">
+        <div class="text-7xl">🎓</div>
+        <h2 class="text-3xl sm:text-4xl font-black text-slate-800">挑戰完成！</h2>
+        <p id="summary-message" class="text-slate-600 font-bold text-lg"></p>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-4 flex items-center gap-4">
+          <span class="text-4xl">⭐</span>
+          <div class="text-left">
+            <div class="text-xs font-bold text-amber-700">本次得分</div>
+            <div class="text-4xl font-black text-amber-600"><span id="summary-score">0</span> / <span id="summary-total">6</span></div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md">
+          <button onclick="startGame(currentMode)" class="btn-3d flex-1 bg-indigo-500 text-white font-black text-lg py-3.5 rounded-2xl shadow-indigo-3d">🔄 再挑戰一次</button>
+          <button onclick="goHome()" class="btn-3d flex-1 bg-slate-200 text-slate-800 font-black text-lg py-3.5 rounded-2xl">🏠 回首頁</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const UNITS = [
+      { id: 'all', name: '全部綜合', emoji: '🌈' },
+      { id: 'u1', name: 'U1 交通與地點', emoji: '🚇' },
+      { id: 'u2', name: 'U2 日常活動與頻率', emoji: '⏰' },
+      { id: 'u3', name: 'U3 職業與未來', emoji: '👩‍⚕️' },
+      { id: 'u4', name: 'U4 假期與過去式', emoji: '✈️' }
+    ];
+
+    const WORDS = [
+      // Unit 1: Transportation & Places
+      { unit: 'u1', word: 'subway', zh: '捷運 / 地鐵', example: 'I go to school by subway.', exampleZh: '我搭捷運去上學。' },
+      { unit: 'u1', word: 'scooter', zh: '機車', example: 'My dad goes to work by scooter.', exampleZh: '我爸爸騎機車去上班。' },
+      { unit: 'u1', word: 'library', zh: '圖書館', example: 'We are going to the library.', exampleZh: '我們正要去圖書館。' },
+      { unit: 'u1', word: 'hospital', zh: '醫院', example: 'Turn left and you can see the hospital.', exampleZh: '左轉你就會看到醫院。' },
+      { unit: 'u1', word: 'supermarket', zh: '超級市場', example: 'Mom buys fruit at the supermarket.', exampleZh: '媽媽在超級市場買水果。' },
+
+      // Unit 2: Daily Routines
+      { unit: 'u2', word: 'usually', zh: '通常', example: 'I usually get up at seven.', exampleZh: '我通常七點起床。' },
+      { unit: 'u2', word: 'always', zh: '總是', example: 'She always walks her dog after dinner.', exampleZh: '她晚餐後總是去遛狗。' },
+      { unit: 'u2', word: 'homework', zh: '回家作業', example: 'He does his homework every evening.', exampleZh: '他每天晚上都寫作業。' },
+      { unit: 'u2', word: 'exercise', zh: '運動', example: 'Do you exercise every day?', exampleZh: '你每天都運動嗎？' },
+      { unit: 'u2', word: 'breakfast', zh: '早餐', example: 'I eat breakfast at home.', exampleZh: '我在家裡吃早餐。' },
+
+      // Unit 3: Jobs
+      { unit: 'u3', word: 'doctor', zh: '醫生', example: 'He wants to be a doctor.', exampleZh: '他想要成為一名醫生。' },
+      { unit: 'u3', word: 'teacher', zh: '老師', example: 'My aunt is an English teacher.', exampleZh: '我的阿姨是一位英文老師。' },
+      { unit: 'u3', word: 'police', zh: '警察 (police officer)', example: 'The police officer helps people.', exampleZh: '警察幫助人們。' },
+      { unit: 'u3', word: 'scientist', zh: '科學家', example: 'She wants to be a scientist.', exampleZh: '她想成為一名科學家。' },
+      { unit: 'u3', word: 'baker', zh: '烘焙師', example: 'The baker makes yummy bread.', exampleZh: '烘焙師做出好吃的麵包。' },
+
+      // Unit 4: Past Actions / Vacation
+      { unit: 'u4', word: 'yesterday', zh: '昨天', example: 'I visited my grandma yesterday.', exampleZh: '我昨天去拜訪奶奶。' },
+      { unit: 'u4', word: 'weekend', zh: '週末', example: 'What did you do last weekend?', exampleZh: '你上週末做了什麼？' },
+      { unit: 'u4', word: 'museum', zh: '博物館', example: 'We went to the museum last Sunday.', exampleZh: '我們上週日去了博物館。' },
+      { unit: 'u4', word: 'beach', zh: '海灘', example: 'They played at the beach.', exampleZh: '他們在海灘玩耍。' },
+      { unit: 'u4', word: 'studied', zh: '研讀 (過去式)', example: 'She studied English last night.', exampleZh: '她昨晚讀了英文。' }
+    ];
+
+    let selectedUnit = 'all';
+    let currentMode = 'listen';
+    let roundQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let currentQuestion = null;
+    let isLocked = false;
+    let firstTry = true;
+
+    // Scramble state
+    let scrambleTokens = [];
+    let scramblePicked = [];
+
+    // Spell state
+    let spellTiles = [];
+    let spellPicked = [];
+
+    // Writing state
+    let writeCtx = null;
+    let isDrawing = false;
+    let showGuideText = false;
+
+    const STATS_KEY = 'here_we_go_7_g6_stats_v1';
+    function loadStats() {
+      try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { totalStars: 0, totalPlays: 0 }; }
+      catch (e) { return { totalStars: 0, totalPlays: 0 }; }
+    }
+    function saveStats(pts) {
+      const s = loadStats();
+      s.totalStars += pts;
+      s.totalPlays += 1;
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
+      renderStatsUI();
+    }
+    function resetLocalStats() {
+      try { localStorage.removeItem(STATS_KEY); } catch (e) {}
+      renderStatsUI();
+    }
+    function renderStatsUI() {
+      const s = loadStats();
+      document.getElementById('stat-total-stars').textContent = s.totalStars;
+      document.getElementById('stat-total-plays').textContent = s.totalPlays;
+    }
+
+    let audioCtx = null;
+    function playChime(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'correct') {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.1);
+          osc.frequency.setValueAtTime(784, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now); osc.stop(now + 0.4);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.setValueAtTime(200, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else {
+          osc.frequency.setValueAtTime(580, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrentPrompt() {
+      if (!currentQuestion) return;
+      if (currentMode === 'scramble') speakText(currentQuestion.example);
+      else speakText(currentQuestion.word);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function fireConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#6366F1', '#14B8A6', '#F59E0B', '#F43F5E'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.3 + Math.random()) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      }
+    }
+
+    function renderUnitPills() {
+      const c = document.getElementById('unit-pills');
+      c.innerHTML = '';
+      UNITS.forEach(u => {
+        const active = selectedUnit === u.id;
+        const btn = document.createElement('button');
+        btn.className = `btn-3d px-4 py-2 rounded-2xl font-bold text-sm border-2 ${
+          active ? 'bg-indigo-500 border-indigo-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+        }`;
+        btn.textContent = `${u.emoji} ${u.name}`;
+        btn.onclick = () => { playChime('tap'); selectedUnit = u.id; renderUnitPills(); };
+        c.appendChild(btn);
+      });
+    }
+
+    function goHome() {
+      playChime('tap');
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById('game-header').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-summary').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+    }
+
+    function startGame(mode) {
+      playChime('tap');
+      currentMode = mode;
+      score = 0;
+      currentIndex = 0;
+      const pool = selectedUnit === 'all' ? WORDS : WORDS.filter(w => w.unit === selectedUnit);
+      roundQuestions = shuffle(pool).slice(0, Math.min(6, pool.length));
+
+      const labels = { listen: '🎧 聽音辨字', scramble: '🧱 句子重組', spell: '🧩 進階拼字', write: '✍️ 四線格聽寫' };
+      document.getElementById('mode-badge').textContent = labels[mode];
+      document.getElementById('score-display').textContent = '0';
+
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-summary').classList.add('hidden');
+      document.getElementById('game-header').classList.remove('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isLocked = false;
+      firstTry = true;
+      currentQuestion = roundQuestions[currentIndex];
+      const pill = document.getElementById('feedback-pill');
+      pill.classList.add('hidden');
+
+      document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${roundQuestions.length}`;
+      document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / roundQuestions.length) * 100}%`;
+      const unitObj = UNITS.find(u => u.id === currentQuestion.unit);
+      document.getElementById('current-unit-tag').textContent = unitObj ? `${unitObj.emoji} ${unitObj.name}` : '';
+      document.getElementById('reveal-card').classList.add('hidden');
+
+      const clue = document.getElementById('clue-text-area');
+      const ans = document.getElementById('answer-area');
+      clue.innerHTML = ''; ans.innerHTML = '';
+
+      if (currentMode === 'listen') renderListen(clue, ans);
+      else if (currentMode === 'scramble') renderScramble(clue, ans);
+      else if (currentMode === 'spell') renderSpell(clue, ans);
+      else renderWrite(clue, ans);
+
+      setTimeout(() => speakCurrentPrompt(), 250);
+    }
+
+    function handleCorrect() {
+      if (isLocked) return;
+      isLocked = true;
+      playChime('correct');
+      fireConfetti();
+      if (firstTry) {
+        score += 1;
+        document.getElementById('score-display').textContent = score;
+      }
+      const pill = document.getElementById('feedback-pill');
+      pill.textContent = '答對了！太強囉 🎉';
+      pill.className = 'font-black text-sm px-4 py-1.5 rounded-full bg-teal-100 text-teal-700 anim-pop';
+      pill.classList.remove('hidden');
+
+      document.getElementById('reveal-word').textContent = currentQuestion.word;
+      document.getElementById('reveal-zh').textContent = currentQuestion.zh;
+      document.getElementById('reveal-sentence').textContent = currentQuestion.example;
+      document.getElementById('reveal-sentence-zh').textContent = currentQuestion.exampleZh;
+      document.getElementById('btn-next').textContent = currentIndex === roundQuestions.length - 1 ? '看成績 🏆' : '下一題 ➡️';
+      document.getElementById('reveal-card').classList.remove('hidden');
+      speakText(currentQuestion.example);
+    }
+
+    function handleWrong(el) {
+      firstTry = false;
+      playChime('wrong');
+      const pill = document.getElementById('feedback-pill');
+      pill.textContent = '再試一次看看喔！';
+      pill.className = 'font-black text-sm px-4 py-1.5 rounded-full bg-rose-100 text-rose-700 anim-pop';
+      pill.classList.remove('hidden');
+      if (el) {
+        el.classList.remove('anim-shake');
+        void el.offsetWidth;
+        el.classList.add('anim-shake');
+      }
+    }
+
+    function nextQuestion() {
+      playChime('tap');
+      if (currentIndex < roundQuestions.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        document.getElementById('game-header').classList.add('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-summary').classList.remove('hidden');
+        document.getElementById('summary-score').textContent = score;
+        document.getElementById('summary-total').textContent = roundQuestions.length;
+        saveStats(score);
+        const r = score / roundQuestions.length;
+        document.getElementById('summary-message').textContent = r === 1 ? '滿分通關！小六英文大師就是你！' : r >= 0.7 ? '表現超棒，繼續保持！' : '再多聽幾次發音就更熟囉！';
+        fireConfetti();
+      }
+    }
+
+    // MODE 1: LISTEN & PICK (Chinese/English meaning)
+    function renderListen(clue, ans) {
+      clue.innerHTML = `<p class="text-slate-500 font-bold text-base">聽取發音，選出正確的單字與中文：</p>`;
+      const distractors = shuffle(WORDS.filter(w => w.word !== currentQuestion.word)).slice(0, 3);
+      const opts = shuffle([currentQuestion, ...distractors]);
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl';
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d bg-slate-50 hover:bg-teal-50 border-4 border-slate-200 hover:border-teal-300 rounded-3xl py-4 px-5 text-xl font-black text-slate-700';
+        b.innerHTML = `<div>${o.word}</div><div class="text-sm font-bold text-slate-400 mt-0.5">${o.zh}</div>`;
+        b.onclick = () => {
+          if (isLocked) return;
+          if (o.word === currentQuestion.word) {
+            b.classList.add('bg-teal-100', 'border-teal-400', 'text-teal-900');
+            handleCorrect();
+          } else {
+            b.classList.add('bg-rose-50', 'border-rose-300');
+            handleWrong(b);
+          }
+        };
+        grid.appendChild(b);
+      });
+      ans.appendChild(grid);
+    }
+
+    // MODE 2: SENTENCE SCRAMBLE (NEW for Grade 6!)
+    function renderScramble(clue, ans) {
+      clue.innerHTML = `
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-5 py-3 text-lg sm:text-xl font-black text-indigo-900">
+          ${currentQuestion.exampleZh}
+        </div>
+        <p class="text-slate-400 font-bold text-xs mt-1">請依序點選單字卡，排成正確的英文句子：</p>
+      `;
+      const wordsArr = currentQuestion.example.replace(/[.?]/g, '').split(' ');
+      scrambleTokens = shuffle(wordsArr.map((w, i) => ({ id: i, text: w, used: false })));
+      scramblePicked = [];
+
+      const box = document.createElement('div');
+      box.id = 'scramble-box';
+      box.className = 'w-full max-w-2xl min-h-[76px] bg-slate-50 border-4 border-dashed border-indigo-200 rounded-3xl p-3 flex flex-wrap gap-2 justify-center items-center';
+
+      const pool = document.createElement('div');
+      pool.id = 'scramble-pool';
+      pool.className = 'w-full max-w-2xl flex flex-wrap gap-2.5 justify-center mt-2';
+
+      const ctrl = document.createElement('div');
+      ctrl.className = 'flex gap-3 mt-2';
+      const btnCheck = document.createElement('button');
+      btnCheck.className = 'btn-3d bg-indigo-500 text-white font-black px-6 py-3 rounded-2xl shadow-indigo-3d';
+      btnCheck.textContent = '檢查句子 ✓';
+      btnCheck.onclick = () => {
+        if (isLocked || scramblePicked.length === 0) return;
+        const attempt = scramblePicked.map(id => scrambleTokens.find(t => t.id === id).text).join(' ');
+        const target = wordsArr.join(' ');
+        if (attempt === target) handleCorrect();
+        else handleWrong(box);
+      };
+      const btnReset = document.createElement('button');
+      btnReset.className = 'btn-3d bg-slate-100 text-slate-700 font-bold px-5 py-3 rounded-2xl border-2 border-slate-200';
+      btnReset.textContent = '🧹 重排';
+      btnReset.onclick = () => {
+        if (isLocked) return;
+        playChime('tap');
+        scramblePicked = [];
+        scrambleTokens.forEach(t => t.used = false);
+        updateScrambleUI();
+      };
+      ctrl.appendChild(btnReset);
+      ctrl.appendChild(btnCheck);
+      ans.appendChild(box); ans.appendChild(pool); ans.appendChild(ctrl);
+      updateScrambleUI();
+    }
+
+    function updateScrambleUI() {
+      const box = document.getElementById('scramble-box');
+      const pool = document.getElementById('scramble-pool');
+      box.innerHTML = ''; pool.innerHTML = '';
+      if (scramblePicked.length === 0) {
+        box.innerHTML = '<span class="text-slate-300 font-bold">點選下方單字卡排在這裡...</span>';
+      } else {
+        scramblePicked.forEach(id => {
+          const t = scrambleTokens.find(x => x.id === id);
+          const b = document.createElement('button');
+          b.className = 'btn-3d bg-indigo-100 border-2 border-indigo-400 text-indigo-900 font-black px-4 py-2 rounded-2xl text-lg';
+          b.textContent = t.text;
+          b.onclick = () => {
+            if (isLocked) return;
+            playChime('tap');
+            t.used = false;
+            scramblePicked = scramblePicked.filter(x => x !== id);
+            updateScrambleUI();
+          };
+          box.appendChild(b);
+        });
+      }
+      scrambleTokens.forEach(t => {
+        const b = document.createElement('button');
+        b.className = `btn-3d font-black px-4 py-2.5 rounded-2xl text-lg border-2 ${
+          t.used ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-40 pointer-events-none' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'
+        }`;
+        b.textContent = t.text;
+        b.onclick = () => {
+          if (isLocked || t.used) return;
+          playChime('tap');
+          t.used = true;
+          scramblePicked.push(t.id);
+          updateScrambleUI();
+        };
+        pool.appendChild(b);
+      });
+    }
+
+    // MODE 3: ADVANCED SPELL (with 2 distractor letters)
+    function renderSpell(clue, ans) {
+      clue.innerHTML = `
+        <div class="inline-block bg-amber-50 border-2 border-amber-200 rounded-2xl px-5 py-2">
+          <span class="text-2xl font-black text-amber-900">${currentQuestion.zh}</span>
+        </div>
+        <p class="text-slate-400 font-bold text-xs mt-1">進階挑戰：下方包含 2 個干擾字母，請選出正確拼法！</p>
+      `;
+      const target = currentQuestion.word;
+      const alpha = 'abcdefghijklmnopqrstuvwxyz';
+      const extra = [alpha[Math.floor(Math.random()*26)], alpha[Math.floor(Math.random()*26)]];
+      spellTiles = shuffle([...target.split(''), ...extra].map((ch, i) => ({ id: i, char: ch, used: false })));
+      spellPicked = Array(target.length).fill(null);
+
+      const slots = document.createElement('div');
+      slots.id = 'spell-slots';
+      slots.className = 'flex flex-wrap justify-center gap-2 my-1';
+      const pool = document.createElement('div');
+      pool.id = 'spell-pool';
+      pool.className = 'flex flex-wrap justify-center gap-2 max-w-2xl';
+      const btnClear = document.createElement('button');
+      btnClear.className = 'btn-3d bg-slate-100 text-slate-700 font-bold px-4 py-2 rounded-2xl border-2 border-slate-200 text-sm';
+      btnClear.textContent = '🧹 清除重拼';
+      btnClear.onclick = () => {
+        if (isLocked) return;
+        spellPicked.fill(null); spellTiles.forEach(t => t.used = false);
+        updateSpellUI();
+      };
+      ans.appendChild(slots); ans.appendChild(pool); ans.appendChild(btnClear);
+      updateSpellUI();
+    }
+
+    function updateSpellUI() {
+      const s = document.getElementById('spell-slots');
+      const p = document.getElementById('spell-pool');
+      s.innerHTML = ''; p.innerHTML = '';
+      spellPicked.forEach((id, idx) => {
+        const t = id !== null ? spellTiles.find(x => x.id === id) : null;
+        const b = document.createElement('button');
+        b.className = `w-11 h-12 sm:w-12 sm:h-14 rounded-xl border-4 font-black text-2xl flex items-center justify-center ${
+          t ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-slate-50 border-dashed border-slate-300'
+        }`;
+        b.textContent = t ? t.char : '';
+        b.onclick = () => {
+          if (isLocked || id === null) return;
+          t.used = false; spellPicked[idx] = null; updateSpellUI();
+        };
+        s.appendChild(b);
+      });
+      spellTiles.forEach(t => {
+        const b = document.createElement('button');
+        b.className = `w-11 h-12 sm:w-12 sm:h-14 btn-3d rounded-xl border-2 font-black text-2xl ${
+          t.used ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-30 pointer-events-none' : 'bg-white border-amber-300 text-slate-800'
+        }`;
+        b.textContent = t.char;
+        b.onclick = () => {
+          if (isLocked || t.used) return;
+          const empty = spellPicked.indexOf(null);
+          if (empty === -1) return;
+          playChime('tap');
+          t.used = true; spellPicked[empty] = t.id; updateSpellUI();
+          if (!spellPicked.includes(null)) {
+            const word = spellPicked.map(id => spellTiles.find(x => x.id === id).char).join('');
+            if (word === currentQuestion.word) handleCorrect();
+            else {
+              handleWrong(s);
+              setTimeout(() => { spellPicked.fill(null); spellTiles.forEach(x => x.used = false); updateSpellUI(); }, 500);
+            }
+          }
+        };
+        p.appendChild(b);
+      });
+    }
+
+    // MODE 4: FOUR-LINE WRITING
+    function renderWrite(clue, ans) {
+      showGuideText = false;
+      clue.innerHTML = `
+        <div class="inline-block bg-rose-50 border-2 border-rose-200 rounded-2xl px-5 py-2">
+          <span class="text-2xl font-black text-rose-900">聽寫：${currentQuestion.zh}</span>
+        </div>
+        <p class="text-slate-400 font-bold text-xs mt-1">先默寫再點「對照答案」檢查紅線與字母位置</p>
+      `;
+      const wrap = document.createElement('div');
+      wrap.className = 'relative w-full max-w-2xl h-56 bg-white rounded-3xl border-4 border-rose-200 overflow-hidden shadow-inner';
+      wrap.innerHTML = `
+        <svg class="absolute inset-0 w-full h-full pointer-events-none">
+          <line x1="0%" y1="20%" x2="100%" y2="20%" stroke="#93C5FD" stroke-width="2" />
+          <line x1="0%" y1="44%" x2="100%" y2="44%" stroke="#93C5FD" stroke-width="2" stroke-dasharray="10,8" />
+          <line x1="0%" y1="68%" x2="100%" y2="68%" stroke="#EF4444" stroke-width="3" />
+          <line x1="0%" y1="92%" x2="100%" y2="92%" stroke="#93C5FD" stroke-width="2" />
+        </svg>
+        <div id="guide-txt" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity">
+          <span class="text-6xl sm:text-7xl font-bold text-slate-300/80 tracking-wider">${currentQuestion.word}</span>
+        </div>
+      `;
+      const canvas = document.createElement('canvas');
+      canvas.id = 'writing-canvas';
+      canvas.className = 'absolute inset-0 w-full h-full z-10';
+      wrap.appendChild(canvas);
+
+      const bar = document.createElement('div');
+      bar.className = 'flex flex-wrap gap-2 justify-center';
+      const btnGuide = document.createElement('button');
+      btnGuide.className = 'btn-3d bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold px-4 py-2 rounded-2xl';
+      btnGuide.textContent = '👀 對照答案';
+      btnGuide.onclick = () => {
+        showGuideText = !showGuideText;
+        document.getElementById('guide-txt').classList.toggle('opacity-100', showGuideText);
+        document.getElementById('guide-txt').classList.toggle('opacity-0', !showGuideText);
+        btnGuide.textContent = showGuideText ? '🙈 隱藏答案' : '👀 對照答案';
+      };
+      const btnClear = document.createElement('button');
+      btnClear.className = 'btn-3d bg-slate-100 border-2 border-slate-200 text-slate-700 font-bold px-4 py-2 rounded-2xl';
+      btnClear.textContent = '🧹 重寫';
+      btnClear.onclick = () => writeCtx && writeCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const btnDone = document.createElement('button');
+      btnDone.className = 'btn-3d bg-teal-500 text-white font-black px-6 py-2.5 rounded-2xl shadow-teal-3d';
+      btnDone.textContent = '我寫完了 ➡️';
+      btnDone.onclick = () => { score++; document.getElementById('score-display').textContent = score; nextQuestion(); };
+
+      bar.appendChild(btnGuide); bar.appendChild(btnClear);
+      ans.appendChild(wrap); ans.appendChild(bar); ans.appendChild(btnDone);
+
+      requestAnimationFrame(() => {
+        const r = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+        writeCtx = canvas.getContext('2d');
+        writeCtx.scale(dpr, dpr);
+        writeCtx.lineCap = 'round'; writeCtx.lineJoin = 'round';
+        writeCtx.strokeStyle = '#1E3A8A'; writeCtx.lineWidth = 6;
+        const pos = e => {
+          const b = canvas.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: cx - b.left, y: cy - b.top };
+        };
+        canvas.addEventListener('pointerdown', e => { e.preventDefault(); isDrawing = true; const p = pos(e); writeCtx.beginPath(); writeCtx.moveTo(p.x, p.y); }, { passive: false });
+        canvas.addEventListener('pointermove', e => { if (!isDrawing) return; e.preventDefault(); const p = pos(e); writeCtx.lineTo(p.x, p.y); writeCtx.stroke(); }, { passive: false });
+        canvas.addEventListener('pointerup', () => isDrawing = false);
+      });
+    }
+
+    renderUnitPills();
+    renderStatsUI();
+  </script>
+</body>
+</html>

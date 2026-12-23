@@ -3,933 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>小四英文闖關遊戲 (Here We Go 3)</title>
+  <title>我們的學習遊戲大廳</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Nunito & Noto Sans TC for friendly rounded readability -->
+  <!-- Google Fonts: Nunito & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       font-family: 'Nunito', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(145deg, #FFFDF5 0%, #EFF8FF 50%, #F0FDF9 100%);
+      background: linear-gradient(145deg, #F8FAFC 0%, #EEF2FF 50%, #F0FDF9 100%);
       min-height: 100vh;
       margin: 0;
-      color: #334155;
-      overflow-x: hidden;
+      color: #1E293B;
     }
-
-    /* Soft tactile 3D button style for tablet tapping */
     .btn-3d {
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
     }
-    .btn-3d:active:not(:disabled) {
-      transform: translateY(4px) scale(0.98);
-    }
+    .btn-3d:active:not(:disabled) { transform: translateY(4px) scale(0.98); }
+    .shadow-card { box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 0 #CBD5E1; }
+    .shadow-card-active { box-shadow: 0 12px 28px -5px rgba(79, 70, 229, 0.16), 0 5px 0 #818CF8; }
+    .shadow-card-disabled { box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.04), 0 3px 0 #E2E8F0; }
 
-    .shadow-yellow-3d { box-shadow: 0 6px 0 #E5B800, 0 10px 18px rgba(245, 196, 0, 0.25); }
-    .shadow-yellow-3d:active { box-shadow: 0 2px 0 #E5B800, 0 4px 8px rgba(245, 196, 0, 0.2); }
-
-    .shadow-sky-3d { box-shadow: 0 6px 0 #2BA6E0, 0 10px 18px rgba(56, 189, 248, 0.25); }
-    .shadow-sky-3d:active { box-shadow: 0 2px 0 #2BA6E0, 0 4px 8px rgba(56, 189, 248, 0.2); }
-
-    .shadow-mint-3d { box-shadow: 0 6px 0 #1FB88A, 0 10px 18px rgba(52, 211, 153, 0.25); }
-    .shadow-mint-3d:active { box-shadow: 0 2px 0 #1FB88A, 0 4px 8px rgba(52, 211, 153, 0.2); }
-
-    .shadow-coral-3d { box-shadow: 0 6px 0 #E07058, 0 10px 18px rgba(251, 146, 120, 0.28); }
-    .shadow-coral-3d:active { box-shadow: 0 2px 0 #E07058, 0 4px 8px rgba(251, 146, 120, 0.2); }
-
-    .shadow-card { box-shadow: 0 10px 25px -5px rgba(51, 65, 85, 0.08), 0 4px 0 #E2E8F0; }
-    .shadow-tile { box-shadow: 0 4px 0 #CBD5E1; }
-    .shadow-tile:active { box-shadow: 0 1px 0 #CBD5E1; transform: translateY(3px); }
-
-    /* Animations */
     @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      70% { transform: scale(1.04); opacity: 1; }
+      0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    @keyframes bounceHappy {
-      0%, 100% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-12px) scale(1.08); }
-      65% { transform: translateY(-4px) scale(1.03); }
-    }
-    @keyframes shakeSoft {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes confettiFall {
-      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-    }
-
-    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-    .anim-bounce-happy { animation: bounceHappy 0.55s ease; }
-    .anim-shake { animation: shakeSoft 0.4s ease; }
-    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
-
-    .confetti-piece {
-      position: fixed;
-      top: -20px;
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      pointer-events: none;
-      z-index: 999;
-      animation: confettiFall linear forwards;
-    }
-
-    /* Hide scrollbar for clean pill list */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Spelling slot sizing */
-    .letter-slot {
-      min-width: 44px;
-      height: 52px;
-      font-size: 1.5rem;
-    }
-    @media (min-width: 640px) {
-      .letter-slot {
-        min-width: 54px;
-        height: 62px;
-        font-size: 1.85rem;
-      }
-    }
-    .letter-tile {
-      min-width: 48px;
-      height: 54px;
-      font-size: 1.5rem;
-    }
-    @media (min-width: 640px) {
-      .letter-tile {
-        min-width: 58px;
-        height: 64px;
-        font-size: 1.85rem;
-      }
-    }
+    .anim-pop { animation: popIn 0.28s ease forwards; }
   </style>
 </head>
-<body class="flex flex-col items-center justify-start px-3 py-4 sm:px-6 sm:py-6">
+<body class="px-4 py-6 sm:px-6 sm:py-10 flex flex-col items-center">
+  <div class="w-full max-w-4xl flex flex-col gap-6">
 
-  <!-- Confetti Container -->
-  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
-
-  <!-- Main Responsive Wrapper (ideal for iPad & tablets) -->
-  <div class="w-full max-w-4xl mx-auto flex flex-col gap-4 sm:gap-5">
-
-    <!-- ==================== HEADER (Always visible) ==================== -->
-    <header id="game-header" class="hidden w-full bg-white/90 backdrop-blur-sm rounded-3xl px-4 py-3 shadow-card flex items-center justify-between gap-3">
-      <button onclick="goHome()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-4 py-2.5 rounded-2xl flex items-center gap-2 text-base sm:text-lg border-2 border-amber-300">
-        <span>🏠</span>
-        <span class="hidden sm:inline">回首頁</span>
-      </button>
-
-      <!-- Progress Bar -->
-      <div class="flex-1 flex flex-col gap-1 max-w-md">
-        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 px-1">
-          <span id="mode-badge" class="text-sky-600">看圖選單字</span>
-          <span id="question-counter">1 / 8</span>
+    <!-- Header Banner -->
+    <header class="bg-white/95 rounded-[2rem] p-6 sm:p-8 shadow-card border-4 border-indigo-100 text-center relative overflow-hidden">
+      <div class="absolute -top-6 -left-6 w-28 h-28 bg-amber-100 rounded-full opacity-60 pointer-events-none"></div>
+      <div class="absolute -bottom-8 -right-6 w-32 h-32 bg-teal-100 rounded-full opacity-60 pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col items-center gap-2">
+        <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-indigo-200">
+          <span>🎮</span> 平板互動學習天地
         </div>
-        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-          <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 12.5%;"></div>
-        </div>
-      </div>
-
-      <!-- Star Score Counter -->
-      <div class="bg-amber-50 border-2 border-amber-200 px-3.5 py-2 rounded-2xl flex items-center gap-1.5 font-extrabold text-amber-700 text-lg sm:text-xl min-w-[78px] justify-center">
-        <span class="text-xl sm:text-2xl">⭐</span>
-        <span id="score-display">0</span>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight mt-1">
+          學習遊戲大廳
+        </h1>
+        <p class="text-slate-500 font-bold text-sm sm:text-base">
+          先選擇年級或科目，再點選想玩的遊戲開始挑戰吧！
+        </p>
       </div>
     </header>
 
-    <!-- ==================== HOME SCREEN ==================== -->
-    <main id="screen-home" class="w-full flex flex-col gap-5 sm:gap-6 anim-pop">
-      <!-- Title Banner -->
-      <div class="bg-white/95 rounded-[2rem] p-5 sm:p-7 shadow-card text-center relative overflow-hidden border-4 border-amber-200">
-        <div class="absolute -top-4 -left-4 w-24 h-24 bg-sky-100 rounded-full opacity-70 pointer-events-none"></div>
-        <div class="absolute -bottom-6 -right-4 w-28 h-28 bg-emerald-100 rounded-full opacity-70 pointer-events-none"></div>
-        <div class="relative z-10 flex flex-col items-center gap-2">
-          <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-amber-300">
-            <span>📘</span> 翰林版 Here We Go 3（小四上）
-          </div>
-          <h1 class="text-3xl sm:text-5xl font-black text-slate-800 tracking-tight mt-1">
-            小四英文闖關遊戲
-          </h1>
-          <p class="text-slate-500 font-bold text-sm sm:text-lg">
-            選一個單元，再點選喜歡的遊戲開始練習吧！
-          </p>
-        </div>
+    <!-- Filter Controls: Grade & Subject -->
+    <section class="bg-white/95 rounded-[2rem] p-4 sm:p-5 shadow-card border-2 border-slate-100 flex flex-col gap-4">
+      <!-- Grade Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="text-sm font-black text-slate-700 shrink-0 w-24">🎒 選擇年級：</div>
+        <div id="grade-filters" class="flex flex-wrap gap-2"></div>
       </div>
-
-      <!-- Unit Selector -->
-      <section class="bg-white/90 rounded-[2rem] p-4 sm:p-5 shadow-card border-2 border-slate-100">
-        <div class="flex items-center gap-2 mb-3 px-1">
-          <span class="text-xl">🎯</span>
-          <h2 class="font-extrabold text-slate-700 text-base sm:text-lg">選擇練習單元</h2>
-        </div>
-        <div id="unit-pills" class="flex flex-wrap gap-2.5 sm:gap-3">
-          <!-- Pills populated by JS -->
-        </div>
-      </section>
-
-      <!-- 3 Big Game Mode Cards -->
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <!-- Mode 1: Look & Pick -->
-        <button onclick="startGame('look')" class="btn-3d bg-gradient-to-b from-sky-300 to-sky-400 shadow-sky-3d rounded-[2rem] p-6 text-left text-white flex md:flex-col items-center md:text-center gap-4 border-2 border-sky-200">
-          <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white/95 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl shadow-inner shrink-0 anim-float">
-            🖼️
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-2xl sm:text-3xl font-black drop-shadow-sm">看圖選單字</span>
-            <span class="text-sky-50 font-bold text-sm sm:text-base">看圖片和聽發音，找出正確的英文單字！</span>
-          </div>
-        </button>
-
-        <!-- Mode 2: Word Spelling -->
-        <button onclick="startGame('spell')" class="btn-3d bg-gradient-to-b from-amber-300 to-amber-400 shadow-yellow-3d rounded-[2rem] p-6 text-left text-amber-950 flex md:flex-col items-center md:text-center gap-4 border-2 border-amber-200">
-          <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white/95 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl shadow-inner shrink-0 anim-float" style="animation-delay: 0.4s;">
-            🧩
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-2xl sm:text-3xl font-black">單字拼拼樂</span>
-            <span class="text-amber-900/80 font-bold text-sm sm:text-base">點選字母方塊，把單字一個個拼出來！</span>
-          </div>
-        </button>
-
-        <!-- Mode 3: Sentence Match -->
-        <button onclick="startGame('sentence')" class="btn-3d bg-gradient-to-b from-emerald-300 to-emerald-400 shadow-mint-3d rounded-[2rem] p-6 text-left text-emerald-950 flex md:flex-col items-center md:text-center gap-4 border-2 border-emerald-200">
-          <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white/95 rounded-3xl flex items-center justify-center text-5xl sm:text-6xl shadow-inner shrink-0 anim-float" style="animation-delay: 0.8s;">
-            💬
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="text-2xl sm:text-3xl font-black">句子接龍</span>
-            <span class="text-emerald-900/80 font-bold text-sm sm:text-base">閱讀例句與對話，選出最合適的答案！</span>
-          </div>
-        </button>
-      </section>
-
-      <!-- Tiny Voice Notice -->
-      <p class="text-center text-xs sm:text-sm text-slate-400 font-bold mt-1">
-        🔊 點擊畫面中的喇叭圖示即可聽取標準英文發音（支援 iPad / 平板觸控）
-      </p>
-    </main>
-
-    <!-- ==================== GAMEPLAY SCREEN ==================== -->
-    <main id="screen-game" class="hidden w-full flex flex-col gap-4 sm:gap-5">
-      <div class="bg-white/95 rounded-[2rem] p-5 sm:p-8 shadow-card border-2 border-slate-100 flex flex-col items-center gap-5">
-        <!-- Unit Tag & Encouraging Toast -->
-        <div class="w-full flex items-center justify-between gap-2">
-          <span id="current-unit-tag" class="bg-sky-100 text-sky-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full">
-            Unit 1: 天氣
-          </span>
-          <span id="feedback-pill" class="hidden font-black text-sm sm:text-base px-4 py-1.5 rounded-full"></span>
-        </div>
-
-        <!-- Visual Clue Card (Emoji + Audio + Optional Chinese/Sentence) -->
-        <div id="clue-box" class="w-full flex flex-col items-center gap-3 text-center">
-          <div class="flex items-center justify-center gap-4">
-            <div id="clue-emoji" class="text-7xl sm:text-8xl leading-none select-none drop-shadow-sm">☀️</div>
-            <button id="btn-speak" onclick="speakCurrentPrompt()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-600 border-2 border-sky-300 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center shadow-sm" title="聽發音">
-              <span class="text-3xl sm:text-4xl">🔊</span>
-            </button>
-          </div>
-          <!-- Clue text for Spelling / Sentence modes -->
-          <div id="clue-text-area" class="w-full max-w-2xl"></div>
-        </div>
-
-        <!-- Answer Area (dynamically rendered per mode) -->
-        <div id="answer-area" class="w-full flex flex-col items-center gap-4"></div>
-
-        <!-- Reveal Card after Correct Answer -->
-        <div id="reveal-card" class="hidden w-full max-w-2xl bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 anim-pop">
-          <div class="flex-1 text-center sm:text-left flex flex-col gap-1">
-            <div class="flex items-center justify-center sm:justify-start gap-2">
-              <span id="reveal-word" class="text-2xl sm:text-3xl font-black text-emerald-700">sunny</span>
-              <span id="reveal-zh" class="text-lg sm:text-xl font-bold text-slate-600">晴朗的</span>
-            </div>
-            <div class="flex items-center justify-center sm:justify-start gap-2 text-slate-600 font-bold text-sm sm:text-base mt-1">
-              <button onclick="speakText(currentQuestion.example)" class="bg-white border border-emerald-300 text-emerald-600 rounded-full w-8 h-8 flex items-center justify-center shrink-0 hover:bg-emerald-100">🔊</button>
-              <span id="reveal-sentence">How's the weather? It's sunny and warm.</span>
-            </div>
-            <p id="reveal-sentence-zh" class="text-xs sm:text-sm text-slate-500 font-bold sm:pl-10">天氣如何？天氣晴朗又溫暖。</p>
-          </div>
-          <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 font-black text-xl px-8 py-4 rounded-2xl shadow-mint-3d shrink-0 w-full sm:w-auto">
-            下一題 ➡️
-          </button>
-        </div>
+      <hr class="border-slate-100" />
+      <!-- Subject Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="text-sm font-black text-slate-700 shrink-0 w-24">📚 選擇科目：</div>
+        <div id="subject-filters" class="flex flex-wrap gap-2"></div>
       </div>
-    </main>
+    </section>
 
-    <!-- ==================== SUMMARY SCREEN ==================== -->
-    <main id="screen-summary" class="hidden w-full anim-pop">
-      <div class="bg-white/95 rounded-[2.5rem] p-7 sm:p-10 shadow-card border-4 border-amber-200 text-center flex flex-col items-center gap-5">
-        <div class="text-7xl sm:text-8xl anim-bounce-happy">🏆</div>
-        <h2 class="text-3xl sm:text-5xl font-black text-slate-800">太棒了！闖關完成！</h2>
-        <p id="summary-message" class="text-slate-600 font-bold text-lg sm:text-xl">你的英文越來越厲害囉！</p>
+    <!-- Games Grid -->
+    <section id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"></section>
 
-        <!-- Stars Earned -->
-        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-5 flex items-center gap-4">
-          <span class="text-5xl">⭐</span>
-          <div class="text-left">
-            <div class="text-sm font-bold text-amber-700">本次獲得星星</div>
-            <div class="text-4xl sm:text-5xl font-black text-amber-600"><span id="summary-score">0</span> <span class="text-2xl text-amber-500">/ <span id="summary-total">8</span></span></div>
-          </div>
-        </div>
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white/80 rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
+      <div class="text-5xl mb-2">🔍</div>
+      <div class="text-slate-600 font-bold text-lg">這個分類目前還沒有遊戲喔，之後討論好版本再一起加上去！</div>
+    </div>
 
-        <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md mt-2">
-          <button onclick="startGame(currentMode)" class="btn-3d flex-1 bg-sky-400 hover:bg-sky-500 text-white font-black text-xl py-4 rounded-2xl shadow-sky-3d">
-            🔄 再玩一次
-          </button>
-          <button onclick="goHome()" class="btn-3d flex-1 bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xl py-4 rounded-2xl shadow-yellow-3d">
-            🎮 換個遊戲
-          </button>
-        </div>
+    <!-- Preview Notice Modal (for Canvas single-file preview) -->
+    <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 max-w-md w-full shadow-2xl border-4 border-indigo-200 text-center flex flex-col items-center gap-4 anim-pop">
+        <div id="modal-emoji" class="text-5xl">🎮</div>
+        <h3 id="modal-title" class="text-2xl font-black text-slate-800">準備開始遊戲</h3>
+        <p class="text-sm sm:text-base font-bold text-slate-600 leading-relaxed">
+          在預覽視窗中無法直接開啟其他檔案，但只要將檔案放到 GitHub Pages 的對應資料夾後，點擊這張卡片就會直接跳轉進入遊戲喔！
+        </p>
+        <div class="w-full bg-slate-100 rounded-2xl p-3 text-xs font-mono font-bold text-indigo-700 border border-slate-200 break-all" id="modal-path"></div>
+        <button onclick="closePreviewModal()" class="btn-3d bg-indigo-500 hover:bg-indigo-600 text-white font-black px-6 py-3 rounded-2xl w-full shadow-sm">
+          我知道了
+        </button>
       </div>
-    </main>
+    </div>
 
+    <!-- Footer Note -->
+    <footer class="text-center text-xs sm:text-sm text-slate-400 font-bold mt-2">
+      💡 小提醒：點開遊戲後，在平板上點選「加入主畫面」就能像 App 一樣快速開啟。
+    </footer>
   </div>
 
   <script>
     // =========================================================================
-    // 1. VOCABULARY & SENTENCE DATABASE (Hanlin Here We Go 3 / 小四上)
+    // 1. FILTER OPTIONS
     // =========================================================================
-    const UNITS = [
-      { id: 'all', name: '全部綜合', emoji: '🌈' },
-      { id: 'starter', name: 'Starter 數字11-20', emoji: '🔢' },
-      { id: 'u1', name: 'U1 天氣', emoji: '🌤️' },
-      { id: 'u2', name: 'U2 感受與情緒', emoji: '😊' },
-      { id: 'u3', name: 'U3 食物與水果', emoji: '🍎' },
-      { id: 'u4', name: 'U4 餐點與飲料', emoji: '🍕' },
-      { id: 'fest', name: '中秋節', emoji: '🌕' }
+    const GRADES = [
+      { id: 'all', name: '全部年級', emoji: '🌈' },
+      { id: 'g4', name: '小四', emoji: '4️⃣' },
+      { id: 'g6', name: '小六', emoji: '6️⃣' }
     ];
 
-    const WORDS = [
-      // Starter Unit: Numbers 11-20
-      { unit: 'starter', word: 'eleven', zh: '十一 (11)', emoji: '1️⃣1️⃣', example: 'I am eleven years old.', exampleZh: '我十一歲。', blank: 'I am ____ years old.' },
-      { unit: 'starter', word: 'twelve', zh: '十二 (12)', emoji: '1️⃣2️⃣', example: 'It is twelve o\'clock.', exampleZh: '現在是十二點鐘。', blank: 'It is ____ o\'clock.' },
-      { unit: 'starter', word: 'thirteen', zh: '十三 (13)', emoji: '1️⃣3️⃣', example: 'There are thirteen books.', exampleZh: '那裡有十三本書。', blank: 'There are ____ books.' },
-      { unit: 'starter', word: 'fourteen', zh: '十四 (14)', emoji: '1️⃣4️⃣', example: 'I have fourteen pens.', exampleZh: '我有十四枝筆。', blank: 'I have ____ pens.' },
-      { unit: 'starter', word: 'fifteen', zh: '十五 (15)', emoji: '1️⃣5️⃣', example: 'She is fifteen years old.', exampleZh: '她十五歲。', blank: 'She is ____ years old.' },
-      { unit: 'starter', word: 'sixteen', zh: '十六 (16)', emoji: '1️⃣6️⃣', example: 'There are sixteen stars.', exampleZh: '那裡有十六顆星星。', blank: 'There are ____ stars.' },
-      { unit: 'starter', word: 'seventeen', zh: '十七 (17)', emoji: '1️⃣7️⃣', example: 'I see seventeen birds.', exampleZh: '我看到十七隻鳥。', blank: 'I see ____ birds.' },
-      { unit: 'starter', word: 'eighteen', zh: '十八 (18)', emoji: '1️⃣8️⃣', example: 'There are eighteen students.', exampleZh: '那裡有十八位學生。', blank: 'There are ____ students.' },
-      { unit: 'starter', word: 'nineteen', zh: '十九 (19)', emoji: '1️⃣9️⃣', example: 'He has nineteen marbles.', exampleZh: '他有十九顆彈珠。', blank: 'He has ____ marbles.' },
-      { unit: 'starter', word: 'twenty', zh: '二十 (20)', emoji: '2️⃣0️⃣', example: 'There are twenty apples.', exampleZh: '那裡有二十顆蘋果。', blank: 'There are ____ apples.' },
-
-      // Unit 1: How's the Weather?
-      { unit: 'u1', word: 'sunny', zh: '晴朗的', emoji: '☀️', example: "How's the weather? It's sunny and warm.", exampleZh: '天氣如何？天氣晴朗又溫暖。', blank: "A: How's the weather?\nB: It's ____ and warm." },
-      { unit: 'u1', word: 'rainy', zh: '下雨的', emoji: '🌧️', example: "It's rainy. Take an umbrella.", exampleZh: '下雨了。記得帶雨傘。', blank: "It's ____. Take an umbrella." },
-      { unit: 'u1', word: 'cloudy', zh: '多雲的；陰天的', emoji: '☁️', example: "It's cloudy today.", exampleZh: '今天是多雲的天氣。', blank: "A: How's the weather?\nB: It's ____ today." },
-      { unit: 'u1', word: 'windy', zh: '有風的；颳風的', emoji: '💨', example: "It's windy. Let's fly a kite.", exampleZh: '起風了。我們去放風箏吧！', blank: "It's ____. Let's fly a kite." },
-      { unit: 'u1', word: 'hot', zh: '炎熱的', emoji: '🥵', example: "It's very hot in summer.", exampleZh: '夏天非常炎熱。', blank: "It's very ____ in summer." },
-      { unit: 'u1', word: 'cold', zh: '寒冷的', emoji: '🥶', example: "It's cold. Put on your coat.", exampleZh: '好冷喔！穿上你的外套。', blank: "It's ____. Put on your coat." },
-      { unit: 'u1', word: 'warm', zh: '溫暖的', emoji: '🌤️', example: "It's sunny and warm.", exampleZh: '天氣晴朗又溫暖。', blank: "It's sunny and ____." },
-      { unit: 'u1', word: 'cool', zh: '涼爽的', emoji: '🍃', example: "It's cool in autumn.", exampleZh: '秋天很涼爽。', blank: "It's ____ in autumn." },
-
-      // Unit 2: Are You Thirsty?
-      { unit: 'u2', word: 'happy', zh: '快樂的', emoji: '😊', example: 'She is happy.', exampleZh: '她很開心。', blank: 'She is ____.' },
-      { unit: 'u2', word: 'sad', zh: '難過的', emoji: '😢', example: 'He is sad.', exampleZh: '他很難過。', blank: 'He is ____.' },
-      { unit: 'u2', word: 'angry', zh: '生氣的', emoji: '😠', example: 'Don\'t be angry.', exampleZh: '不要生氣。', blank: "Don't be ____." },
-      { unit: 'u2', word: 'tired', zh: '疲累的', emoji: '😫', example: 'I am tired. I want to sleep.', exampleZh: '我累了，我想睡覺。', blank: 'I am ____. I want to sleep.' },
-      { unit: 'u2', word: 'hungry', zh: '飢餓的', emoji: '🤤', example: 'He is hungry.', exampleZh: '他餓了。', blank: 'A: Is he hungry?\nB: Yes, he is ____.' },
-      { unit: 'u2', word: 'thirsty', zh: '口渴的', emoji: '🥤', example: 'Are you thirsty? Yes, I am.', exampleZh: '你口渴嗎？是的，我口渴。', blank: 'A: Are you ____?\nB: Yes, I am.' },
-      { unit: 'u2', word: 'full', zh: '飽的', emoji: '😌', example: 'I am full now. Thank you.', exampleZh: '我現在飽了，謝謝。', blank: 'I am ____ now. Thank you.' },
-
-      // Unit 3: What Are These?
-      { unit: 'u3', word: 'apples', zh: '蘋果 (複數)', emoji: '🍎', example: 'What are these? They are apples.', exampleZh: '這些是什麼？它們是蘋果。', blank: 'A: What are these?\nB: They are ____.' },
-      { unit: 'u3', word: 'bananas', zh: '香蕉 (複數)', emoji: '🍌', example: 'They are yellow bananas.', exampleZh: '它們是黃色的香蕉。', blank: 'They are yellow ____.' },
-      { unit: 'u3', word: 'oranges', zh: '柳橙 (複數)', emoji: '🍊', example: 'I like sweet oranges.', exampleZh: '我喜歡甜甜的柳橙。', blank: 'I like sweet ____.' },
-      { unit: 'u3', word: 'watermelons', zh: '西瓜 (複數)', emoji: '🍉', example: 'What are those? They are watermelons.', exampleZh: '那些是什麼？它們是西瓜。', blank: 'A: What are those?\nB: They are ____.' },
-      { unit: 'u3', word: 'hamburgers', zh: '漢堡 (複數)', emoji: '🍔', example: 'We want two hamburgers.', exampleZh: '我們想要兩個漢堡。', blank: 'We want two ____.' },
-      { unit: 'u3', word: 'sandwiches', zh: '三明治 (複數)', emoji: '🥪', example: 'What are those? They are sandwiches.', exampleZh: '那些是什麼？它們是三明治。', blank: 'A: What are those?\nB: They are ____.' },
-      { unit: 'u3', word: 'hot dogs', zh: '熱狗 (複數)', emoji: '🌭', example: 'They are yummy hot dogs.', exampleZh: '它們是好吃的熱狗。', blank: 'They are yummy ____.' },
-      { unit: 'u3', word: 'these', zh: '這些 (近處)', emoji: '👇', example: 'What are these? They are apples.', exampleZh: '這些是什麼？它們是蘋果。', blank: 'What are ____? They are near me.' },
-      { unit: 'u3', word: 'those', zh: '那些 (遠處)', emoji: '👉', example: 'What are those? They are sandwiches.', exampleZh: '那些是什麼？它們是三明治。', blank: 'What are ____? They are over there.' },
-
-      // Unit 4: Do You Want Some Pizza?
-      { unit: 'u4', word: 'pizza', zh: '披薩', emoji: '🍕', example: 'Do you want some pizza? Yes, please.', exampleZh: '你想要一些披薩嗎？好的，麻煩你。', blank: 'A: Do you want some ____?\nB: Yes, please.' },
-      { unit: 'u4', word: 'rice', zh: '米飯', emoji: '🍚', example: 'I want some rice.', exampleZh: '我想要一些米飯。', blank: 'I want some ____.' },
-      { unit: 'u4', word: 'cake', zh: '蛋糕', emoji: '🍰', example: 'Do you want some cake?', exampleZh: '你想要一些蛋糕嗎？', blank: 'Do you want some ____?' },
-      { unit: 'u4', word: 'ice cream', zh: '冰淇淋', emoji: '🍦', example: 'I like chocolate ice cream.', exampleZh: '我喜歡巧克力冰淇淋。', blank: 'I like chocolate ____.' },
-      { unit: 'u4', word: 'juice', zh: '果汁', emoji: '🧃', example: 'I want some juice.', exampleZh: '我想要一些果汁。', blank: 'I want some ____.' },
-      { unit: 'u4', word: 'milk', zh: '牛奶', emoji: '🥛', example: 'Do you want some milk?', exampleZh: '你想要一些牛奶嗎？', blank: 'Do you want some ____?' },
-      { unit: 'u4', word: 'water', zh: '水', emoji: '💧', example: 'I am thirsty. I want some water.', exampleZh: '我口渴了，我想要一些水。', blank: 'I am thirsty. I want some ____.' },
-      { unit: 'u4', word: 'tea', zh: '茶', emoji: '🍵', example: 'Would you like some tea?', exampleZh: '你想來點茶嗎？', blank: 'Would you like some ____?' },
-
-      // Festivals: Moon Festival
-      { unit: 'fest', word: 'moon cake', zh: '月餅', emoji: '🥮', example: 'We eat moon cakes on Moon Festival.', exampleZh: '我們在中秋節吃月餅。', blank: 'We eat a ____ on Moon Festival.' },
-      { unit: 'fest', word: 'pomelo', zh: '柚子', emoji: '🍈', example: 'We eat moon cakes and pomelos.', exampleZh: '我們吃月餅和柚子。', blank: 'I like to eat a ____.' },
-      { unit: 'fest', word: 'barbecue', zh: '烤肉', emoji: '🍢', example: 'Let\'s have a barbecue tonight!', exampleZh: '我們今晚來烤肉吧！', blank: "Let's have a ____ tonight!" },
-      { unit: 'fest', word: 'Jade Rabbit', zh: '玉兔', emoji: '🐇', example: 'The Jade Rabbit is on the moon.', exampleZh: '玉兔在月亮上。', blank: 'The ____ is on the moon.' }
+    const SUBJECTS = [
+      { id: 'all', name: '全部科目', emoji: '✨' },
+      { id: 'english', name: '英文', emoji: '🔤' },
+      { id: 'math', name: '數學', emoji: '📐' },
+      { id: 'chinese', name: '國語', emoji: '📖' },
+      { id: 'science', name: '自然', emoji: '🔬' }
     ];
 
-    const PRAISE = ['太棒了！🎉', '答對囉！🌟', '好厲害！👏', '賓果！✨', '太神啦！🚀'];
-    const ENCOURAGE = ['再試一次看看喔！', '加油，快答對了！', '聽聽發音再選一次吧！'];
-
     // =========================================================================
-    // 2. GAME STATE
+    // 2. GAMES CATALOG (Add new subjects/versions here anytime!)
     // =========================================================================
-    let selectedUnit = 'all';
-    let currentMode = 'look'; // 'look' | 'spell' | 'sentence'
-    let roundQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let currentQuestion = null;
-    let isLocked = false;
-    let answeredFirstTry = true;
+    const GAMES = [
+      // --- 英文（翰林版 - 已完成） ---
+      {
+        id: 'g4-eng',
+        grade: 'g4',
+        gradeLabel: '小四上',
+        subject: 'english',
+        subjectLabel: '英文',
+        version: '翰林版 (Here We Go 3)',
+        title: '小四英文闖關遊戲',
+        desc: '包含：看圖選單字、單字拼拼樂、防作弊句子接龍、四線三格聽寫。',
+        emoji: '🌤️',
+        theme: 'from-sky-50 to-amber-50 border-sky-200',
+        badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
+        url: 'g4-english/index.html',
+        status: 'ready'
+      },
+      {
+        id: 'g6-eng',
+        grade: 'g6',
+        gradeLabel: '小六',
+        subject: 'english',
+        subjectLabel: '英文',
+        version: '翰林版 (Here We Go 7)',
+        title: '小六英文大師挑戰',
+        desc: '包含：聽音辨字、句子重組大師、含干擾字母進階拼字、四線格聽寫。',
+        emoji: '🚀',
+        theme: 'from-indigo-50 to-teal-50 border-indigo-200',
+        badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        url: 'g6-english/index.html',
+        status: 'ready'
+      },
 
-    // Spelling state
-    let spellLetters = [];     // Array of { id, char, used }
-    let spellAnswer = [];      // Array of tile ids (or null for blank)
-    let spellSlotsMap = [];    // Positions mapping (handles spaces automatically)
-
-    // =========================================================================
-    // 3. AUDIO (Web Speech API + Web Audio Chimes)
-    // =========================================================================
-    let audioCtx = null;
-
-    function playChime(type) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === 'correct') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(523.25, now); // C5
-          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-          osc.start(now);
-          osc.stop(now + 0.45);
-        } else if (type === 'wrong') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(280, now);
-          osc.frequency.setValueAtTime(220, now + 0.12);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        } else if (type === 'tap') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(600, now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        }
-      } catch (e) {
-        // Ignore audio errors on restricted devices
+      // --- 其他科目（籌備中／待與孩子討論版本） ---
+      {
+        id: 'g4-math-tbd',
+        grade: 'g4',
+        gradeLabel: '小四',
+        subject: 'math',
+        subjectLabel: '數學',
+        version: '版本待確認',
+        title: '小四數學互動練習',
+        desc: '討論好學校使用的版本後，再來製作專屬單元練習！',
+        emoji: '📐',
+        theme: 'from-slate-50 to-slate-100 border-slate-200',
+        badgeColor: 'bg-slate-200 text-slate-600 border-slate-300',
+        url: '',
+        status: 'planned'
+      },
+      {
+        id: 'g6-math-tbd',
+        grade: 'g6',
+        gradeLabel: '小六',
+        subject: 'math',
+        subjectLabel: '數學',
+        version: '版本待確認',
+        title: '小六數學互動練習',
+        desc: '討論好學校使用的版本後，再來製作專屬單元練習！',
+        emoji: '🧮',
+        theme: 'from-slate-50 to-slate-100 border-slate-200',
+        badgeColor: 'bg-slate-200 text-slate-600 border-slate-300',
+        url: '',
+        status: 'planned'
+      },
+      {
+        id: 'g4-sci-tbd',
+        grade: 'g4',
+        gradeLabel: '小四',
+        subject: 'science',
+        subjectLabel: '自然',
+        version: '版本待確認',
+        title: '小四自然觀念挑戰',
+        desc: '未來可加入選擇題、配對與重點圖卡複習。',
+        emoji: '🔬',
+        theme: 'from-slate-50 to-slate-100 border-slate-200',
+        badgeColor: 'bg-slate-200 text-slate-600 border-slate-300',
+        url: '',
+        status: 'planned'
+      },
+      {
+        id: 'g6-chi-tbd',
+        grade: 'g6',
+        gradeLabel: '小六',
+        subject: 'chinese',
+        subjectLabel: '國語',
+        version: '版本待確認',
+        title: '小六國語字音字形',
+        desc: '未來可加入成語接龍、形近字分辨與生字練習。',
+        emoji: '📖',
+        theme: 'from-slate-50 to-slate-100 border-slate-200',
+        badgeColor: 'bg-slate-200 text-slate-600 border-slate-300',
+        url: '',
+        status: 'planned'
       }
-    }
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const cleanText = text.replace(/____/g, 'blank');
-        const utter = new SpeechSynthesisUtterance(cleanText);
-        utter.lang = 'en-US';
-        utter.rate = 0.85;
-        utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        console.warn('Speech synthesis error:', e);
-      }
-    }
-
-    function speakCurrentPrompt() {
-      if (!currentQuestion) return;
-      if (currentMode === 'sentence') {
-        speakText(currentQuestion.example);
-      } else {
-        speakText(currentQuestion.word);
-      }
-    }
+    ];
 
     // =========================================================================
-    // 4. HELPER FUNCTIONS
+    // 3. STATE & RENDERING
     // =========================================================================
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
+    let selectedGrade = 'all';
+    let selectedSubject = 'all';
 
-    function getUnitName(unitId) {
-      const u = UNITS.find(item => item.id === unitId);
-      return u ? `${u.emoji} ${u.name}` : '';
-    }
-
-    function fireConfetti() {
-      const layer = document.getElementById('confetti-layer');
-      const colors = ['#FACC15', '#38BDF8', '#34D399', '#FB9278', '#A78BFA'];
-      for (let i = 0; i < 28; i++) {
-        const el = document.createElement('div');
-        el.className = 'confetti-piece';
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        el.style.animationDuration = (1.5 + Math.random() * 1.3) + 's';
-        el.style.transform = `rotate(${Math.random() * 360}deg)`;
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }
-    }
-
-    function showFeedback(text, isGood) {
-      const pill = document.getElementById('feedback-pill');
-      pill.textContent = text;
-      pill.className = `font-black text-sm sm:text-base px-4 py-1.5 rounded-full anim-pop ${
-        isGood ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
-      }`;
-      pill.classList.remove('hidden');
-    }
-
-    function hideFeedback() {
-      document.getElementById('feedback-pill').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // 5. NAVIGATION & HOME SCREEN
-    // =========================================================================
-    function renderUnitPills() {
-      const container = document.getElementById('unit-pills');
-      container.innerHTML = '';
-      UNITS.forEach(u => {
-        const active = selectedUnit === u.id;
+    function renderFilters() {
+      const gradeEl = document.getElementById('grade-filters');
+      gradeEl.innerHTML = '';
+      GRADES.forEach(g => {
+        const active = selectedGrade === g.id;
         const btn = document.createElement('button');
-        btn.className = `btn-3d px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base border-2 flex items-center gap-1.5 ${
+        btn.className = `btn-3d px-4 py-2 rounded-2xl font-bold text-sm border-2 flex items-center gap-1.5 ${
           active
-            ? 'bg-amber-300 border-amber-400 text-amber-950 shadow-sm'
+            ? 'bg-indigo-500 border-indigo-600 text-white shadow-sm'
             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
         }`;
-        btn.innerHTML = `<span>${u.emoji}</span><span>${u.name}</span>`;
-        btn.onclick = () => {
-          playChime('tap');
-          selectedUnit = u.id;
-          renderUnitPills();
-        };
-        container.appendChild(btn);
+        btn.textContent = `${g.emoji} ${g.name}`;
+        btn.onclick = () => { selectedGrade = g.id; renderFilters(); renderGames(); };
+        gradeEl.appendChild(btn);
       });
-    }
 
-    function goHome() {
-      playChime('tap');
-      window.speechSynthesis && window.speechSynthesis.cancel();
-      document.getElementById('game-header').classList.add('hidden');
-      document.getElementById('screen-game').classList.add('hidden');
-      document.getElementById('screen-summary').classList.add('hidden');
-      document.getElementById('screen-home').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 6. START & FLOW
-    // =========================================================================
-    function startGame(mode) {
-      playChime('tap');
-      currentMode = mode;
-      score = 0;
-      currentIndex = 0;
-
-      // Filter words by selected unit
-      const pool = selectedUnit === 'all'
-        ? [...WORDS]
-        : WORDS.filter(w => w.unit === selectedUnit);
-
-      // Up to 8 questions per round
-      const shuffled = shuffle(pool);
-      roundQuestions = shuffled.slice(0, Math.min(8, shuffled.length));
-
-      // Update header labels
-      const modeNames = {
-        look: '🖼️ 看圖選單字',
-        spell: '🧩 單字拼拼樂',
-        sentence: '💬 句子接龍'
-      };
-      document.getElementById('mode-badge').textContent = modeNames[mode];
-      document.getElementById('score-display').textContent = '0';
-
-      // Switch screens
-      document.getElementById('screen-home').classList.add('hidden');
-      document.getElementById('screen-summary').classList.add('hidden');
-      document.getElementById('game-header').classList.remove('hidden');
-      document.getElementById('screen-game').classList.remove('hidden');
-
-      loadQuestion();
-    }
-
-    function loadQuestion() {
-      isLocked = false;
-      answeredFirstTry = true;
-      currentQuestion = roundQuestions[currentIndex];
-      hideFeedback();
-
-      // Update progress
-      const total = roundQuestions.length;
-      document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${total}`;
-      document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
-      document.getElementById('current-unit-tag').textContent = getUnitName(currentQuestion.unit);
-      document.getElementById('clue-emoji').textContent = currentQuestion.emoji;
-      document.getElementById('reveal-card').classList.add('hidden');
-
-      const clueTextArea = document.getElementById('clue-text-area');
-      const answerArea = document.getElementById('answer-area');
-      clueTextArea.innerHTML = '';
-      answerArea.innerHTML = '';
-
-      if (currentMode === 'look') {
-        renderLookMode(clueTextArea, answerArea);
-      } else if (currentMode === 'spell') {
-        renderSpellMode(clueTextArea, answerArea);
-      } else if (currentMode === 'sentence') {
-        renderSentenceMode(clueTextArea, answerArea);
-      }
-
-      // Gentle auto-speak after short delay
-      setTimeout(() => {
-        if (currentMode !== 'sentence') speakText(currentQuestion.word);
-      }, 280);
-    }
-
-    function getDistractors(target, count = 3) {
-      // Prefer words from the same unit first for meaningful practice
-      const sameUnit = WORDS.filter(w => w.unit === target.unit && w.word !== target.word);
-      const otherUnits = WORDS.filter(w => w.unit !== target.unit && w.word !== target.word);
-      const candidates = [...shuffle(sameUnit), ...shuffle(otherUnits)];
-      return candidates.slice(0, count);
-    }
-
-    function handleCorrect() {
-      if (isLocked) return;
-      isLocked = true;
-      playChime('correct');
-      fireConfetti();
-
-      if (answeredFirstTry) {
-        score += 1;
-        document.getElementById('score-display').textContent = score;
-      }
-
-      const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-      showFeedback(praise, true);
-
-      // Bounce emoji
-      const emojiEl = document.getElementById('clue-emoji');
-      emojiEl.classList.remove('anim-bounce-happy');
-      void emojiEl.offsetWidth;
-      emojiEl.classList.add('anim-bounce-happy');
-
-      // Populate reveal card
-      document.getElementById('reveal-word').textContent = currentQuestion.word;
-      document.getElementById('reveal-zh').textContent = currentQuestion.zh;
-      document.getElementById('reveal-sentence').textContent = currentQuestion.example;
-      document.getElementById('reveal-sentence-zh').textContent = currentQuestion.exampleZh;
-      const isLast = currentIndex === roundQuestions.length - 1;
-      document.getElementById('btn-next').innerHTML = isLast ? '看成績 🏆' : '下一題 ➡️';
-      document.getElementById('reveal-card').classList.remove('hidden');
-
-      speakText(currentQuestion.example);
-    }
-
-    function handleWrong(btnEl) {
-      answeredFirstTry = false;
-      playChime('wrong');
-      showFeedback(ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)], false);
-      if (btnEl) {
-        btnEl.classList.remove('anim-shake');
-        void btnEl.offsetWidth;
-        btnEl.classList.add('anim-shake');
-        btnEl.classList.add('bg-orange-100', 'border-orange-300', 'text-orange-700');
-      }
-    }
-
-    function nextQuestion() {
-      playChime('tap');
-      if (currentIndex < roundQuestions.length - 1) {
-        currentIndex++;
-        loadQuestion();
-      } else {
-        showSummary();
-      }
-    }
-
-    function showSummary() {
-      window.speechSynthesis && window.speechSynthesis.cancel();
-      document.getElementById('game-header').classList.add('hidden');
-      document.getElementById('screen-game').classList.add('hidden');
-      document.getElementById('screen-summary').classList.remove('hidden');
-
-      const total = roundQuestions.length;
-      document.getElementById('summary-score').textContent = score;
-      document.getElementById('summary-total').textContent = total;
-
-      const ratio = score / total;
-      let msg = '繼續加油，多玩幾次就會記得很熟喔！';
-      if (ratio === 1) msg = '全部第一次就答對！你是英文小天才！🌟';
-      else if (ratio >= 0.75) msg = '表現超級棒！已經掌握大部分單字囉！';
-      else if (ratio >= 0.5) msg = '很不錯喔！再挑戰一次拿滿分吧！';
-      document.getElementById('summary-message').textContent = msg;
-
-      fireConfetti();
-    }
-
-    // =========================================================================
-    // 7. MODE 1: 看圖選單字 (Look & Pick)
-    // =========================================================================
-    function renderLookMode(clueTextArea, answerArea) {
-      clueTextArea.innerHTML = `<p class="text-slate-400 font-bold text-sm sm:text-base">請選出這個圖片的英文單字</p>`;
-
-      const choices = shuffle([currentQuestion, ...getDistractors(currentQuestion, 3)]);
-      const grid = document.createElement('div');
-      grid.className = 'w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4';
-
-      choices.forEach(item => {
+      const subjEl = document.getElementById('subject-filters');
+      subjEl.innerHTML = '';
+      SUBJECTS.forEach(s => {
+        const active = selectedSubject === s.id;
         const btn = document.createElement('button');
-        btn.className = 'btn-3d bg-slate-50 hover:bg-sky-50 border-4 border-slate-200 hover:border-sky-300 rounded-3xl py-5 px-4 text-2xl sm:text-3xl font-black text-slate-700 shadow-tile';
-        btn.textContent = item.word;
-        btn.onclick = () => {
-          if (isLocked) return;
-          if (item.word === currentQuestion.word) {
-            btn.className = 'btn-3d bg-emerald-400 border-4 border-emerald-500 rounded-3xl py-5 px-4 text-2xl sm:text-3xl font-black text-emerald-950 shadow-mint-3d';
-            handleCorrect();
-          } else {
-            handleWrong(btn);
-          }
-        };
-        grid.appendChild(btn);
+        btn.className = `btn-3d px-4 py-2 rounded-2xl font-bold text-sm border-2 flex items-center gap-1.5 ${
+          active
+            ? 'bg-teal-500 border-teal-600 text-white shadow-sm'
+            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        }`;
+        btn.textContent = `${s.emoji} ${s.name}`;
+        btn.onclick = () => { selectedSubject = s.id; renderFilters(); renderGames(); };
+        subjEl.appendChild(btn);
       });
-
-      answerArea.appendChild(grid);
     }
 
-    // =========================================================================
-    // 8. MODE 2: 單字拼拼樂 (Word Spelling)
-    // =========================================================================
-    function renderSpellMode(clueTextArea, answerArea) {
-      clueTextArea.innerHTML = `
-        <div class="inline-block bg-amber-50 border-2 border-amber-200 rounded-2xl px-5 py-2">
-          <span class="text-2xl sm:text-3xl font-black text-amber-900">${currentQuestion.zh}</span>
-        </div>
-        <p class="text-slate-400 font-bold text-xs sm:text-sm mt-2">點選下方字母拼出單字（點上面可以放回去）</p>
-      `;
+    function renderGames() {
+      const grid = document.getElementById('games-grid');
+      const empty = document.getElementById('empty-state');
+      grid.innerHTML = '';
 
-      const target = currentQuestion.word;
-      spellSlotsMap = [];
-      const letterChars = [];
+      const filtered = GAMES.filter(g => {
+        const matchGrade = selectedGrade === 'all' || g.grade === selectedGrade;
+        const matchSubj = selectedSubject === 'all' || g.subject === selectedSubject;
+        return matchGrade && matchSubj;
+      });
 
-      for (let i = 0; i < target.length; i++) {
-        const ch = target[i];
-        if (ch === ' ') {
-          spellSlotsMap.push({ type: 'space' });
-        } else {
-          spellSlotsMap.push({ type: 'char', expected: ch });
-          letterChars.push(ch);
-        }
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
       }
+      empty.classList.add('hidden');
 
-      // Shuffle exact letters for frustration-free learning
-      const shuffledChars = shuffle(letterChars);
-      spellLetters = shuffledChars.map((ch, idx) => ({ id: idx, char: ch, used: false }));
-      spellAnswer = spellSlotsMap.map(s => (s.type === 'space' ? 'SPACE' : null));
-
-      drawSpellUI(answerArea);
-    }
-
-    function drawSpellUI(answerArea) {
-      answerArea.innerHTML = '';
-
-      // 1. Answer Slots Row
-      const slotsRow = document.createElement('div');
-      slotsRow.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 px-2 min-h-[70px]';
-
-      spellAnswer.forEach((tileId, slotIdx) => {
-        if (tileId === 'SPACE') {
-          const gap = document.createElement('div');
-          gap.className = 'w-5 sm:w-8';
-          slotsRow.appendChild(gap);
-          return;
-        }
-        const slot = document.createElement('button');
-        const filledTile = tileId !== null ? spellLetters.find(l => l.id === tileId) : null;
-
-        slot.className = `letter-slot rounded-2xl font-black flex items-center justify-center border-b-4 transition-all ${
-          filledTile
-            ? 'bg-amber-300 border-amber-500 text-amber-950 shadow-sm'
-            : 'bg-slate-100 border-slate-300 text-transparent border-dashed border-2'
-        }`;
-        slot.textContent = filledTile ? filledTile.char : '_';
-        slot.onclick = () => {
-          if (isLocked || tileId === null) return;
-          playChime('tap');
-          filledTile.used = false;
-          spellAnswer[slotIdx] = null;
-          drawSpellUI(answerArea);
-        };
-        slotsRow.appendChild(slot);
-      });
-
-      // 2. Letter Tiles Pool
-      const poolRow = document.createElement('div');
-      poolRow.className = 'flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-2 max-w-2xl';
-
-      spellLetters.forEach(tile => {
-        const btn = document.createElement('button');
-        btn.className = `letter-tile rounded-2xl font-black flex items-center justify-center border-2 transition-all ${
-          tile.used
-            ? 'bg-slate-100 border-slate-100 text-slate-300 scale-90 pointer-events-none'
-            : 'btn-3d bg-white border-sky-300 text-sky-700 shadow-tile hover:bg-sky-50'
-        }`;
-        btn.textContent = tile.char;
-        btn.onclick = () => {
-          if (isLocked || tile.used) return;
-          const emptyIdx = spellAnswer.findIndex(v => v === null);
-          if (emptyIdx === -1) return;
-          playChime('tap');
-          tile.used = true;
-          spellAnswer[emptyIdx] = tile.id;
-          drawSpellUI(answerArea);
-          checkSpelling(answerArea);
-        };
-        poolRow.appendChild(btn);
-      });
-
-      // 3. Helper Buttons (Clear / Hint)
-      const helperRow = document.createElement('div');
-      helperRow.className = 'flex flex-wrap items-center justify-center gap-3 mt-2';
-
-      const clearBtn = document.createElement('button');
-      clearBtn.className = 'btn-3d bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm sm:text-base';
-      clearBtn.innerHTML = '🧹 清除重拼';
-      clearBtn.onclick = () => {
-        if (isLocked) return;
-        playChime('tap');
-        spellLetters.forEach(l => l.used = false);
-        spellAnswer = spellSlotsMap.map(s => (s.type === 'space' ? 'SPACE' : null));
-        drawSpellUI(answerArea);
-      };
-
-      const hintBtn = document.createElement('button');
-      hintBtn.className = 'btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-5 py-2.5 rounded-2xl border-2 border-amber-300 text-sm sm:text-base';
-      hintBtn.innerHTML = '💡 提示一個字母';
-      hintBtn.onclick = () => {
-        if (isLocked) return;
-        // Find first empty or wrong slot
-        for (let i = 0; i < spellSlotsMap.length; i++) {
-          if (spellSlotsMap[i].type === 'space') continue;
-          const expected = spellSlotsMap[i].expected;
-          const currentTile = spellAnswer[i] !== null ? spellLetters.find(l => l.id === spellAnswer[i]) : null;
-          if (!currentTile || currentTile.char !== expected) {
-            // Return wrong tile if present
-            if (currentTile) currentTile.used = false;
-            // Find an unused tile matching expected char
-            const matchTile = spellLetters.find(l => !l.used && l.char === expected);
-            if (matchTile) {
-              matchTile.used = true;
-              spellAnswer[i] = matchTile.id;
-              playChime('tap');
-              drawSpellUI(answerArea);
-              checkSpelling(answerArea);
+      filtered.forEach(g => {
+        const isReady = g.status === 'ready';
+        const card = document.createElement(isReady ? 'button' : 'div');
+        if (isReady) {
+          card.type = 'button';
+          card.className = `btn-3d anim-pop text-left bg-gradient-to-br ${g.theme} border-2 rounded-[2rem] p-5 sm:p-6 flex flex-col gap-3 shadow-card hover:shadow-card-active cursor-pointer`;
+          card.onclick = () => {
+            // In GitHub Pages (https/http), navigate directly; in Canvas preview, show friendly modal
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              window.location.href = g.url;
+            } else {
+              openPreviewModal(g);
             }
-            break;
-          }
+          };
+        } else {
+          card.className = `anim-pop bg-gradient-to-br ${g.theme} border-2 border-dashed rounded-[2rem] p-5 sm:p-6 flex flex-col gap-3 shadow-card-disabled opacity-75`;
         }
-      };
 
-      helperRow.appendChild(clearBtn);
-      helperRow.appendChild(hintBtn);
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm shrink-0">
+              ${g.emoji}
+            </div>
+            <div class="flex flex-wrap justify-end gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-xs font-black border ${g.badgeColor}">
+                ${g.gradeLabel} · ${g.subjectLabel}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/90 text-slate-700 border border-slate-200">
+                ${g.version}
+              </span>
+            </div>
+          </div>
 
-      answerArea.appendChild(slotsRow);
-      answerArea.appendChild(poolRow);
-      answerArea.appendChild(helperRow);
-    }
+          <div class="flex flex-col gap-1 mt-1">
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">${g.title}</h2>
+            <p class="text-sm font-bold text-slate-500 leading-relaxed">${g.desc}</p>
+          </div>
 
-    function checkSpelling(answerArea) {
-      // Wait until all non-space slots are filled
-      if (spellAnswer.some(v => v === null)) return;
-
-      const built = spellAnswer.map(v => {
-        if (v === 'SPACE') return ' ';
-        const t = spellLetters.find(l => l.id === v);
-        return t ? t.char : '';
-      }).join('');
-
-      if (built === currentQuestion.word) {
-        handleCorrect();
-      } else {
-        handleWrong(answerArea);
-      }
-    }
-
-    // =========================================================================
-    // 9. MODE 3: 句子接龍 (Sentence Match)
-    // =========================================================================
-    function renderSentenceMode(clueTextArea, answerArea) {
-      const formattedSentence = currentQuestion.blank
-        .replace(/\n/g, '<br>')
-        .replace('____', '<span class="inline-block bg-amber-100 border-b-4 border-amber-400 text-amber-600 px-4 py-0.5 rounded-xl mx-1">____</span>');
-
-      clueTextArea.innerHTML = `
-        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4 sm:p-5 text-left sm:text-center">
-          <div class="text-xl sm:text-3xl font-black text-slate-800 leading-relaxed">${formattedSentence}</div>
-          <p class="text-slate-500 font-bold text-sm sm:text-base mt-2">中文提示：${currentQuestion.exampleZh}</p>
-        </div>
-      `;
-
-      const choices = shuffle([currentQuestion, ...getDistractors(currentQuestion, 3)]);
-      const grid = document.createElement('div');
-      grid.className = 'w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4';
-
-      choices.forEach(item => {
-        const btn = document.createElement('button');
-        btn.className = 'btn-3d bg-slate-50 hover:bg-emerald-50 border-4 border-slate-200 hover:border-emerald-300 rounded-3xl py-4 px-5 text-xl sm:text-2xl font-black text-slate-700 shadow-tile flex items-center justify-center gap-2';
-        btn.innerHTML = `<span class="text-2xl">${item.emoji}</span><span>${item.word}</span>`;
-        btn.onclick = () => {
-          if (isLocked) return;
-          if (item.word === currentQuestion.word) {
-            btn.className = 'btn-3d bg-emerald-400 border-4 border-emerald-500 rounded-3xl py-4 px-5 text-xl sm:text-2xl font-black text-emerald-950 shadow-mint-3d flex items-center justify-center gap-2';
-            // Show completed sentence in clue box
-            const filled = currentQuestion.blank
-              .replace(/\n/g, '<br>')
-              .replace('____', `<span class="inline-block bg-emerald-200 text-emerald-900 px-3 py-0.5 rounded-xl mx-1">${currentQuestion.word}</span>`);
-            clueTextArea.querySelector('div > div').innerHTML = filled;
-            handleCorrect();
-          } else {
-            handleWrong(btn);
-          }
-        };
-        grid.appendChild(btn);
+          <div class="mt-auto pt-2 flex items-center justify-between">
+            ${isReady
+              ? `<span class="inline-flex items-center gap-1.5 text-sm font-black text-indigo-600 bg-white px-4 py-1.5 rounded-full border border-indigo-200 shadow-sm">
+                   ▶️ 開始挑戰
+                 </span>`
+              : `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-200/70 px-3 py-1.5 rounded-full">
+                   ⏳ 籌備中（待確認版本）
+                 </span>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
       });
-
-      answerArea.appendChild(grid);
     }
 
-    // =========================================================================
-    // 10. INITIALIZE
-    // =========================================================================
-    renderUnitPills();
+    function openPreviewModal(game) {
+      document.getElementById('modal-emoji').textContent = game.emoji;
+      document.getElementById('modal-title').textContent = game.title;
+      document.getElementById('modal-path').textContent = `目標路徑：${game.url}`;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    }
+
+    renderFilters();
+    renderGames();
   </script>
 </body>
 </html>
